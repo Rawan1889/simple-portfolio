@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EPHEMERA — one second, seen properly</title>
+<meta name="description" content="The entire website is a single second. Your scroll is a slow-motion dial across five phenomena too fast to see. No images, no video, no libraries — rendered live by Claude.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23E8823A' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200;0,6..72,300;0,6..72,400;1,6..72,200;1,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05060A;
+    --ink:#EAE6DC;
+    --ink-60:rgba(234,230,220,.60);
+    --ink-35:rgba(234,230,220,.35);
+    --hairline:rgba(234,230,220,.12);
+    --c1:#E8823A;  /* ignition   */
+    --c2:#D7E4EE;  /* crown      */
+    --c3:#B9A8FF;  /* spark      */
+    --c4:#7FD4BE;  /* film       */
+    --c5:#C9A27E;  /* blink      */
+    --accent:var(--c1);
+    --serif:'Newsreader',Georgia,serif;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--serif);
+    overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--accent);color:var(--bg)}
+
+  #stage{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;z-index:1}
+
+  .grain{
+    position:fixed;inset:-50%;z-index:6;pointer-events:none;opacity:.045;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 7s steps(9) infinite;
+  }
+  @keyframes grain{
+    0%,100%{transform:translate(0,0)}12%{transform:translate(-2%,1%)}25%{transform:translate(1%,-2%)}
+    37%{transform:translate(-1%,2%)}50%{transform:translate(2%,1%)}62%{transform:translate(-2%,-1%)}
+    75%{transform:translate(1%,2%)}87%{transform:translate(2%,-2%)}
+  }
+  .vignette{
+    position:fixed;inset:0;z-index:5;pointer-events:none;
+    background:radial-gradient(ellipse 120% 92% at 50% 44%,transparent 52%,rgba(2,2,5,.6) 100%);
+  }
+
+  /* ---------- chrome ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:10;pointer-events:none;
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:clamp(18px,3vw,32px) clamp(20px,4vw,48px);
+  }
+  .wordmark{
+    font-family:var(--mono);font-weight:400;font-size:clamp(11px,1vw,13px);
+    letter-spacing:.5em;text-transform:uppercase;color:var(--ink);
+  }
+  .wordmark i{font-style:normal;color:var(--accent);transition:color .8s ease}
+  .act-indicator{
+    font-family:var(--mono);font-weight:300;font-size:10px;
+    letter-spacing:.3em;text-transform:uppercase;color:var(--ink-60);
+    transition:opacity .5s ease;text-align:right;
+  }
+
+  .timecode{
+    position:fixed;left:clamp(20px,4vw,48px);bottom:clamp(18px,3.5vh,36px);z-index:10;
+    pointer-events:none;display:flex;align-items:baseline;gap:.45em;
+    font-family:var(--mono);
+  }
+  .timecode .tc-label{
+    font-size:9px;font-weight:300;letter-spacing:.4em;text-transform:uppercase;
+    color:var(--ink-35);margin-right:.5em;
+  }
+  .timecode #tc{
+    font-size:clamp(19px,2.7vw,31px);font-weight:300;color:var(--ink);
+    font-variant-numeric:tabular-nums;letter-spacing:.04em;
+    transition:transform .25s cubic-bezier(.2,1.6,.4,1);transform-origin:left bottom;
+  }
+  .timecode .tc-unit{
+    font-size:clamp(12px,1.5vw,17px);font-weight:300;color:var(--accent);
+    transition:color .8s ease;
+  }
+  .timecode.tick #tc{transform:scale(1.14)}
+
+  .rail{
+    position:fixed;top:0;right:clamp(14px,2.4vw,28px);bottom:0;width:1px;z-index:10;
+    background:var(--hairline);pointer-events:none;
+  }
+  .rail i{
+    position:absolute;top:0;left:0;width:100%;height:0%;display:block;
+    background:var(--accent);transition:background .8s ease;
+  }
+  .rail b{
+    position:absolute;left:50%;width:6px;height:6px;border-radius:50%;
+    background:var(--ink);transform:translate(-50%,-50%);
+  }
+  .rail s{
+    position:absolute;left:-3px;width:7px;height:1px;background:rgba(234,230,220,.3);display:block;
+  }
+
+  .hint{
+    position:fixed;bottom:clamp(20px,3.5vh,36px);left:50%;transform:translateX(-50%);
+    z-index:10;display:flex;flex-direction:column;align-items:center;gap:12px;
+    transition:opacity .8s ease;pointer-events:none;
+  }
+  .hint span{
+    font-family:var(--mono);font-size:9.5px;font-weight:300;
+    letter-spacing:.44em;text-transform:uppercase;color:var(--ink-35);padding-left:.44em;
+  }
+  .hint .needle{width:1px;height:42px;position:relative;overflow:hidden;background:rgba(234,230,220,.12)}
+  .hint .needle::after{
+    content:"";position:absolute;left:0;top:-100%;width:100%;height:100%;
+    background:linear-gradient(to bottom,transparent,var(--accent));
+    animation:stitch 2.1s cubic-bezier(.65,0,.35,1) infinite;
+  }
+  @keyframes stitch{0%{top:-100%}55%,100%{top:100%}}
+
+  /* ---------- text layer ---------- */
+  main{position:relative;z-index:4}
+  .act{position:relative;pointer-events:none}
+  .blurb{
+    position:absolute;left:clamp(24px,7vw,110px);right:clamp(24px,7vw,110px);
+    display:flex;flex-direction:column;
+  }
+  .blurb--right{align-items:flex-end;text-align:right}
+  .blurb--center{align-items:center;text-align:center}
+  .kicker{
+    font-family:var(--mono);font-weight:300;font-size:clamp(9px,.85vw,11px);
+    letter-spacing:.42em;text-transform:uppercase;color:var(--k,var(--ink-60));
+    margin-bottom:clamp(15px,2.2vh,24px);padding-left:.42em;
+    display:flex;align-items:center;gap:14px;
+  }
+  .kicker::before{content:"";width:32px;height:1px;background:var(--k,var(--ink-60));opacity:.7}
+  .blurb--right .kicker{flex-direction:row-reverse}
+  .blurb--center .kicker{justify-content:center}
+  .blurb--center .kicker::before{display:none}
+  .blurb h2{
+    font-family:var(--serif);font-weight:200;
+    font-size:clamp(29px,4.9vw,72px);line-height:1.06;letter-spacing:0;
+    max-width:16ch;text-wrap:balance;
+  }
+  .blurb h2 em{font-style:italic;font-weight:200}
+  .blurb h2 .a{color:var(--k,var(--ink));font-style:italic}
+  .blurb .sub{
+    margin-top:clamp(14px,2.2vh,24px);
+    font-family:var(--mono);font-weight:300;font-size:clamp(10px,.95vw,12.5px);
+    letter-spacing:.16em;color:var(--ink-60);max-width:46ch;line-height:2.05;
+  }
+  .reveal{overflow:hidden;display:block}
+  .reveal>span{display:block;transform:translateY(112%);transition:transform 1.15s cubic-bezier(.22,.9,.24,1)}
+  .blurb.visible .reveal>span{transform:translateY(0)}
+  .blurb .kicker,.blurb .sub{
+    opacity:0;transform:translateY(14px);
+    transition:opacity 1s ease .35s,transform 1s cubic-bezier(.22,.9,.24,1) .35s;
+  }
+  .blurb.visible .kicker{opacity:1;transform:none;transition-delay:.05s}
+  .blurb.visible .sub{opacity:1;transform:none}
+  .reveal:nth-child(2)>span{transition-delay:.1s}
+  .reveal:nth-child(3)>span{transition-delay:.2s}
+
+  /* hero */
+  .hero h1{
+    font-family:var(--serif);font-weight:200;
+    font-size:clamp(40px,8.2vw,118px);line-height:1.02;text-wrap:balance;
+  }
+  .hero h1 em{font-style:italic}
+  .hero .sub{text-align:center}
+
+  /* finale */
+  .finale h1{
+    font-family:var(--mono);font-weight:300;
+    font-size:clamp(26px,4.6vw,58px);letter-spacing:.42em;text-transform:uppercase;
+    padding-left:.42em;
+  }
+  .finale .tagline{
+    margin-top:clamp(14px,2.4vh,24px);
+    font-family:var(--serif);font-style:italic;font-weight:200;
+    font-size:clamp(19px,2.4vw,32px);color:var(--ink-60);
+  }
+  .finale .colophon{
+    margin-top:clamp(26px,4.6vh,46px);
+    font-family:var(--mono);font-weight:300;font-size:clamp(9.5px,.9vw,11.5px);
+    letter-spacing:.24em;line-height:2.5;color:var(--ink-60);text-transform:uppercase;
+  }
+  .finale .colophon b{color:var(--ink);font-weight:400}
+
+  /* ---------- loader ---------- */
+  #loader{
+    position:fixed;inset:0;z-index:20;background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+    transition:opacity .9s ease .1s,visibility 0s linear 1.05s;
+  }
+  #loader.done{opacity:0;visibility:hidden;pointer-events:none}
+  #loader .tc{
+    font-family:var(--mono);font-weight:300;font-size:clamp(24px,4vw,40px);
+    color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.05em;
+  }
+  #loader .tc b{font-weight:300;color:var(--c1)}
+  #loader .line{width:min(44vw,320px);height:1px;background:rgba(234,230,220,.1);position:relative}
+  #loader .line i{position:absolute;left:0;top:0;height:100%;width:0%;background:var(--c1);display:block}
+  #loader .word{
+    font-family:var(--mono);font-size:9.5px;font-weight:300;
+    letter-spacing:.46em;text-transform:uppercase;color:var(--ink-35);padding-left:.46em;
+  }
+
+  @media (max-width:640px){
+    .blurb h2{max-width:14ch}
+    .blurb--right{align-items:flex-start;text-align:left}
+    .blurb--right .kicker{flex-direction:row}
+    .rail{right:8px}
+    .timecode #tc{font-size:17px}
+    .timecode .tc-label{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .grain,.hint .needle::after{animation:none}
+    .reveal>span,.blurb .kicker,.blurb .sub{transition-duration:.01s}
+    #loader{transition-duration:.01s,0s}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header>
+  <div class="wordmark">ephe<i>m</i>era</div>
+  <div class="act-indicator" id="actIndicator">act i — ignition</div>
+</header>
+
+<div class="timecode" aria-hidden="true">
+  <span class="tc-label">elapsed</span><span id="tc">0.000000</span><span class="tc-unit">s</span>
+</div>
+<div class="rail" aria-hidden="true" id="rail"><i id="railFill"></i><b id="railDot"></b></div>
+
+<div class="hint" id="hint" aria-hidden="true">
+  <span>scroll — slowly</span>
+  <div class="needle"></div>
+</div>
+
+<main>
+  <!-- ACT I -->
+  <section class="act" data-scene="ignition" style="height:220vh">
+    <div class="blurb blurb--center hero" style="top:36vh;--k:var(--c1)">
+      <h1>
+        <span class="reveal"><span>One second,</span></span>
+        <span class="reveal"><span><em>seen properly.</em></span></span>
+      </h1>
+      <p class="sub">this website lasts exactly one second · your scroll is a slow-motion dial</p>
+    </div>
+    <div class="blurb" style="top:128vh;--k:var(--c1)">
+      <div class="kicker">act i · ignition · 0.000 s</div>
+      <h2>
+        <span class="reveal"><span>Fire is born faster</span></span>
+        <span class="reveal"><span>than you can <span class="a">notice it</span>.</span></span>
+      </h2>
+      <p class="sub">the first 180 milliseconds of a struck match. move your cursor — the flame answers the air.</p>
+    </div>
+  </section>
+
+  <!-- ACT II -->
+  <section class="act" data-scene="crown" style="height:180vh">
+    <div class="blurb blurb--right" style="top:52vh;--k:var(--c2)">
+      <div class="kicker">act ii · the crown · 0.180 s</div>
+      <h2>
+        <span class="reveal"><span>Every falling drop</span></span>
+        <span class="reveal"><span>wears <span class="a">a crown</span> —</span></span>
+        <span class="reveal"><span>for forty milliseconds.</span></span>
+      </h2>
+      <p class="sub">a drop of milk, meeting the surface. no camera lies like your eyes do.</p>
+    </div>
+  </section>
+
+  <!-- ACT III -->
+  <section class="act" data-scene="spark" style="height:230vh">
+    <div class="blurb" style="top:40vh;--k:var(--c3)">
+      <div class="kicker">act iii · the spark · 0.420 s</div>
+      <h2>
+        <span class="reveal"><span>Lightning lives for</span></span>
+        <span class="reveal"><span><span class="a">six hundred microseconds</span>.</span></span>
+      </h2>
+      <p class="sub">this act is the longest — because it is the shortest.<br>click anywhere to strike again.</p>
+    </div>
+  </section>
+
+  <!-- ACT IV -->
+  <section class="act" data-scene="film" style="height:190vh">
+    <div class="blurb blurb--right" style="top:46vh;--k:var(--c4)">
+      <div class="kicker">act iv · the film · 0.421 s</div>
+      <h2>
+        <span class="reveal"><span>A soap bubble dies</span></span>
+        <span class="reveal"><span><span class="a">from the top down</span>.</span></span>
+      </h2>
+      <p class="sub">watch the colours drain to black before it lets go. bring your cursor close — the film leans toward warmth.</p>
+    </div>
+  </section>
+
+  <!-- ACT V + finale -->
+  <section class="act" data-scene="blink" style="height:300vh">
+    <div class="blurb blurb--center" style="top:30vh;--k:var(--c5)">
+      <div class="kicker">act v · the blink · 0.860 s</div>
+      <h2>
+        <span class="reveal"><span>You blinked.</span></span>
+        <span class="reveal"><span>It cost you <span class="a">a third</span></span></span>
+        <span class="reveal"><span><span class="a">of this second</span>.</span></span>
+      </h2>
+      <p class="sub">fifteen thousand times a day, the world goes on without you.</p>
+    </div>
+    <div class="blurb blurb--center finale" style="top:243vh">
+      <h1>ephemera</h1>
+      <p class="tagline">one second, seen properly.</p>
+      <p class="colophon">
+        five phenomena · one scroll · scrub it backwards, it all runs in reverse<br>
+        no images · no video · no libraries<br>
+        <b>rendered live, in a single file, by claude</b>
+      </p>
+    </div>
+  </section>
+</main>
+
+<div id="loader" aria-hidden="true">
+  <div class="tc"><span id="loadTc">0.000000</span> <b>s</b></div>
+  <div class="line"><i id="loadFill"></i></div>
+  <div class="word">one second — that's all this is</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ============================================================
+   EPHEMERA — the entire site is one second of time.
+   Scroll = a slow-motion dial. Every phenomenon is a pure,
+   deterministic function of scrubbed time, so it runs
+   forwards and backwards. One canvas, no assets.
+   ============================================================ */
+
+const TAU = Math.PI * 2;
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let W = 0, H = 0, DPR = 1, M = 0;   // M = min(W,H)
+let docH = 1;
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const frac = v => v - Math.floor(v);
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- pointer & wind ---------- */
+const ptr = { x: -9999, y: -9999, active: false, vx: 0 };
+let wind = 0;
+addEventListener("pointermove", e => {
+  if (ptr.active) ptr.vx = ptr.vx * 0.7 + (e.clientX - ptr.x) * 0.3;
+  ptr.x = e.clientX; ptr.y = e.clientY; ptr.active = true;
+}, { passive: true });
+addEventListener("pointerleave", () => { ptr.active = false; });
+addEventListener("pointerdown", () => {
+  if (curWeights && curWeights.spark > 0.3) { sparkSeed++; buildBolt(); }
+});
+
+/* ---------- scenes ---------- */
+const SCENES = ["ignition", "crown", "spark", "film", "blink"];
+const TIMES = [0, 0.18, 0.42, 0.420618, 0.86, 1.0];
+const ACT_LABELS = [
+  "act i — ignition", "act ii — the crown", "act iii — the spark",
+  "act iv — the film", "act v — the blink"
+];
+const ACT_COLORS = ["#E8823A", "#D7E4EE", "#B9A8FF", "#7FD4BE", "#C9A27E"];
+
+const sections = {};
+document.querySelectorAll(".act").forEach(s => sections[s.dataset.scene] = s);
+let ranges = {};
+let scroll = 0, sScroll = 0;
+
+function measure() {
+  const vh = innerHeight;
+  docH = Math.max(document.documentElement.scrollHeight - vh, 1);
+  const raw = {};
+  for (const name of SCENES) {
+    const el = sections[name];
+    raw[name] = [clamp(el.offsetTop / docH, 0, 1),
+                 clamp((el.offsetTop + el.offsetHeight - vh) / docH, 0, 1)];
+  }
+  const wins = {};
+  for (let i = 0; i < SCENES.length; i++) {
+    const [a0, a1] = raw[SCENES[i]];
+    const start = i === 0 ? 0 : (raw[SCENES[i - 1]][1] + a0) / 2;
+    const end = i === SCENES.length - 1 ? 1 : (a1 + raw[SCENES[i + 1]][0]) / 2;
+    wins[SCENES[i]] = [start, end];
+  }
+  ranges = wins;
+  placeRailTicks();
+}
+
+function sceneWeights(p) {
+  const w = {}; let sum = 0;
+  for (const name of SCENES) {
+    const [a, b] = ranges[name];
+    const len = Math.max(b - a, 1e-4);
+    const ramp = len * 0.26;
+    let v = 0;
+    if (p > a - ramp && p < b + ramp) {
+      v = Math.min(smooth((p - (a - ramp)) / ramp), 1 - smooth((p - b) / ramp));
+    }
+    w[name] = v; sum += v;
+  }
+  if (sum <= 0) { w[p < 0.5 ? SCENES[0] : SCENES[SCENES.length - 1]] = 1; sum = 1; }
+  for (const k of SCENES) w[k] /= sum;
+  return w;
+}
+const localP = (name, p) => {
+  const [a, b] = ranges[name];
+  return clamp((p - a) / Math.max(b - a, 1e-4), 0, 1);
+};
+
+/* elapsed time within the second, from raw scroll */
+function elapsed(p) {
+  for (let i = 0; i < SCENES.length; i++) {
+    const [a, b] = ranges[SCENES[i]];
+    if (p <= b || i === SCENES.length - 1) {
+      const lp = clamp((p - a) / Math.max(b - a, 1e-4), 0, 1);
+      return lerp(TIMES[i], TIMES[i + 1], lp);
+    }
+  }
+  return 1;
+}
+
+/* ============================================================
+   ACT I — IGNITION
+   ============================================================ */
+let strikeSparks = [];
+function buildIgnition() {
+  const rnd = mulberry32(101);
+  strikeSparks = [];
+  for (let i = 0; i < 30; i++) {
+    strikeSparks.push({
+      b: 0.16 + rnd() * 0.20, life: 0.10 + rnd() * 0.08,
+      vx: (rnd() - 0.3) * 260, vy: -(60 + rnd() * 320),
+      sz: 0.8 + rnd() * 1.4, ph: rnd() * TAU
+    });
+  }
+}
+function drawIgnition(lp, A, t) {
+  /* the scene rises into place as the hero scrolls away */
+  const arrive = smooth(lp / 0.12);
+  const cx = W * 0.5, cy = H * 0.62 + (1 - arrive) * H * 0.28;
+  ctx.save();
+  ctx.globalAlpha = A * (0.3 + 0.7 * arrive);
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.10);
+
+  /* matchstick */
+  const stickL = M * 0.30;
+  const g0 = ctx.createLinearGradient(0, 0, 0, stickL);
+  g0.addColorStop(0, "rgba(140,105,72,.9)");
+  g0.addColorStop(1, "rgba(140,105,72,.12)");
+  ctx.strokeStyle = g0; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, stickL); ctx.stroke();
+  /* head */
+  ctx.beginPath(); ctx.ellipse(0, -2, 6.5, 10.5, 0, 0, TAU);
+  ctx.fillStyle = "rgba(84,32,28,.95)"; ctx.fill();
+
+  /* friction strike streak */
+  const sk = smooth((lp - 0.13) / 0.06) * (1 - smooth((lp - 0.22) / 0.07));
+  if (sk > 0.01) {
+    ctx.strokeStyle = `rgba(255,196,140,${0.7 * sk})`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-M * 0.10 * (1 - (lp - 0.13) * 8), 8); ctx.lineTo(2, -2); ctx.stroke();
+  }
+
+  /* strike sparks — deterministic, scrubbable */
+  for (const s of strikeSparks) {
+    const age = lp - s.b;
+    if (age <= 0 || age > s.life) continue;
+    const q = age / s.life;
+    const x = s.vx * age * 3.2;
+    const y = -4 + s.vy * age * 3.2 + 4200 * age * age;
+    ctx.fillStyle = `rgba(255,${Math.round(190 - q * 90)},${Math.round(130 - q * 90)},${(1 - q) * 0.95})`;
+    ctx.beginPath(); ctx.arc(x, y, s.sz * (1 - q * 0.5), 0, TAU); ctx.fill();
+  }
+
+  /* ember bloom on the head */
+  const e = smooth((lp - 0.24) / 0.24);
+  if (e > 0.01) {
+    const r = 7 + e * 26;
+    const g1 = ctx.createRadialGradient(0, -4, 0, 0, -4, r);
+    g1.addColorStop(0, `rgba(255,150,70,${0.75 * e})`);
+    g1.addColorStop(1, "rgba(255,110,50,0)");
+    ctx.fillStyle = g1;
+    ctx.beginPath(); ctx.arc(0, -4, r, 0, TAU); ctx.fill();
+  }
+
+  /* flame */
+  const f = smooth((lp - 0.44) / 0.50);
+  if (f > 0.01) {
+    ctx.globalCompositeOperation = "lighter";
+    const hF = f * H * 0.26;
+    const lean = clamp(wind * 0.9, -60, 60) * f;
+    const layers = [
+      [1.00, 1.00, "rgba(214,72,26,.30)"],
+      [0.72, 0.82, "rgba(255,164,58,.42)"],
+      [0.42, 0.58, "rgba(255,238,196,.62)"]
+    ];
+    for (let L = 0; L < 3; L++) {
+      const [wf, hf, col] = layers[L];
+      const bw = (15 - L * 3.5) * (0.55 + f * 0.45) * wf;
+      const hh = hF * hf;
+      const wob = reduceMotion ? 0 : Math.sin(t * (3.1 + L * 1.7) + L * 2.1) * 3.5 * f
+                + Math.sin(t * 7.3 + L) * 1.5 * f;
+      const tipX = lean * (1 - L * 0.18) + wob;
+      const grd = ctx.createLinearGradient(0, 0, tipX * 0.4, -hh);
+      grd.addColorStop(0, col);
+      grd.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.moveTo(-bw, -6);
+      ctx.quadraticCurveTo(-bw * 1.15, -hh * 0.42 , tipX, -hh - 6);
+      ctx.quadraticCurveTo(bw * 1.15, -hh * 0.42, bw, -6);
+      ctx.closePath();
+      ctx.fill();
+    }
+    /* blue base */
+    ctx.fillStyle = `rgba(96,148,255,${0.30 * f})`;
+    ctx.beginPath(); ctx.ellipse(0, -6, 8, 5.5, 0, 0, TAU); ctx.fill();
+    /* rising motes */
+    if (!reduceMotion) {
+      const rnd = mulberry32(77);
+      for (let i = 0; i < 14; i++) {
+        const ph = rnd(), sp = 0.05 + rnd() * 0.06, xo = (rnd() - 0.5) * 26;
+        const q = frac(t * sp + ph);
+        const mx = xo + Math.sin(q * 9 + ph * 9) * 8 + lean * q;
+        const my = -10 - q * hF * 1.5;
+        ctx.fillStyle = `rgba(255,190,120,${(1 - q) * 0.4 * f})`;
+        ctx.beginPath(); ctx.arc(mx, my, 1, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = "source-over";
+
+    /* ambient warmth on the whole frame */
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = A;
+    const amb = ctx.createRadialGradient(cx, cy - hF * 0.4, 0, cx, cy - hF * 0.4, M * 0.75);
+    amb.addColorStop(0, `rgba(232,110,50,${0.10 * f})`);
+    amb.addColorStop(1, "rgba(232,110,50,0)");
+    ctx.fillStyle = amb;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   ACT II — THE CROWN
+   ============================================================ */
+let jets = [];
+const JN = 26;
+function buildCrown() {
+  const rnd = mulberry32(202);
+  jets = [];
+  for (let i = 0; i < JN; i++) {
+    jets.push({
+      th: (i / JN) * TAU + rnd() * 0.12,
+      hv: 0.72 + rnd() * 0.55,
+      dv: 0.85 + rnd() * 0.3,
+      wob: rnd() * TAU
+    });
+  }
+}
+function drawCrown(lp, A, t) {
+  const par = ptr.active ? (ptr.x - W / 2) * -0.012 : 0;
+  const cx = W * 0.5 + par, cy = H * 0.585;
+  const rx = M * 0.34, ryF = 0.30;
+  const ti = 0.20;
+  ctx.save();
+  ctx.globalAlpha = A;
+
+  /* pool */
+  const pool = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx * 1.25);
+  pool.addColorStop(0, "rgba(215,228,238,.05)");
+  pool.addColorStop(1, "rgba(215,228,238,0)");
+  ctx.fillStyle = pool;
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.25, rx * 1.25 * ryF, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "rgba(215,228,238,.16)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(cx, cy, rx, rx * ryF, 0, 0, TAU); ctx.stroke();
+
+  /* the falling drop */
+  if (lp < ti) {
+    const q = lp / ti;
+    const y = lerp(cy - H * 0.52, cy, q * q);
+    const stretch = 1 + q * 1.1;
+    ctx.fillStyle = "rgba(227,236,244,.92)";
+    ctx.beginPath(); ctx.ellipse(cx, y, 5, 5 * stretch, 0, 0, TAU); ctx.fill();
+    const gl = ctx.createRadialGradient(cx, y, 0, cx, y, 18);
+    gl.addColorStop(0, "rgba(227,236,244,.25)"); gl.addColorStop(1, "rgba(227,236,244,0)");
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, y, 18, 0, TAU); ctx.fill();
+  }
+
+  /* impact rings */
+  for (let k = 0; k < 3; k++) {
+    const ra = lp - ti - k * 0.07;
+    if (ra <= 0 || ra > 0.62) continue;
+    const rr = Math.pow(ra / 0.62, 0.55) * rx * 1.18;
+    ctx.strokeStyle = `rgba(215,228,238,${(1 - ra / 0.62) * 0.30})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rr, rr * ryF, 0, 0, TAU); ctx.stroke();
+  }
+
+  /* the crown */
+  if (lp > ti && lp < 0.80) {
+    const cp = (lp - ti) / (0.80 - ti);
+    const rc = rx * 0.30;
+    const env = Math.sin(Math.min(cp * 1.12, 1) * Math.PI);
+    const tips = [];
+    for (const j of jets) {
+      const sd = Math.sin(j.th), cd = Math.cos(j.th);
+      const bx = cx + rc * cd, by = cy + rc * ryF * sd;
+      const h = env * H * 0.15 * j.hv;
+      const spread = Math.min(cp, 0.62) * rc * 0.65 * j.dv;
+      const tx = cx + (rc + spread) * cd * 1.12;
+      const ty = by - h;
+      const shade = 0.42 + 0.58 * (sd * 0.5 + 0.5);
+      const fade = clamp(env * 1.7, 0, 1);   /* dissolve as the crown collapses */
+      /* jet */
+      ctx.strokeStyle = `rgba(227,236,244,${0.72 * shade * fade})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(cx + (rc + spread * 0.5) * cd * 1.2, by - h * 0.55, tx, ty);
+      ctx.stroke();
+      tips.push([tx, ty, shade]);
+      /* detached tip droplet */
+      const da = cp - 0.48;
+      if (da > 0) {
+        const dy2 = -da * H * 0.10 * j.hv + da * da * H * 0.55;
+        ctx.fillStyle = `rgba(235,242,248,${0.9 * shade * (1 - da * 1.6)})`;
+        ctx.beginPath(); ctx.arc(tx + spread * cd * da * 2, ty + dy2, 1.6, 0, TAU); ctx.fill();
+      }
+    }
+    /* crown wall — web between adjacent tips */
+    if (cp < 0.55) {
+      ctx.strokeStyle = `rgba(215,228,238,${0.13 * (1 - cp / 0.55)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i <= tips.length; i++) {
+        const [x, y] = tips[i % tips.length];
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  /* rebound: central jet + satellite drop */
+  if (lp > 0.70) {
+    const j = (lp - 0.70) / 0.30;
+    const env = Math.sin(Math.min(j * 1.05, 1) * Math.PI);
+    const h = env * H * 0.20;
+    const grd = ctx.createLinearGradient(cx, cy, cx, cy - h);
+    grd.addColorStop(0, "rgba(227,236,244,.85)");
+    grd.addColorStop(1, "rgba(227,236,244,.25)");
+    ctx.strokeStyle = grd;
+    ctx.lineWidth = 3.2 - j * 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, cy + 2); ctx.lineTo(cx, cy - h); ctx.stroke();
+    if (j > 0.45) {
+      const sq = (j - 0.45) / 0.55;
+      const sy = cy - h - 8 - sq * H * 0.05 + sq * sq * H * 0.10;
+      ctx.fillStyle = `rgba(235,242,248,${0.95 * (1 - sq * 0.6)})`;
+      ctx.beginPath(); ctx.arc(cx, sy, 3.2 - sq, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   ACT III — THE SPARK
+   ============================================================ */
+let bolt = [];   // {x1,y1,x2,y2,g,d}  g: growth order, d: depth
+let sparkSeed = 7;
+let boltTarget = [0, 0];
+function buildBolt() {
+  bolt = [];
+  const rnd = mulberry32(sparkSeed * 1000 + 3);
+  const x0 = W * (0.42 + rnd() * 0.16), y0 = H * 0.05;
+  const tx = W * (0.40 + rnd() * 0.20), ty = H * 0.80;
+  boltTarget = [tx, ty];
+  const step = H / 30;
+  (function grow(x, y, gStart, depth, len, dirBias) {
+    let g = gStart;
+    const gStep = depth === 0 ? (1 - gStart) / (len + 1) : 0.5 / (len + 1);
+    for (let i = 0; i < len; i++) {
+      const toT = Math.atan2(ty - y, tx - x);
+      const L = step * (depth === 0 ? (0.7 + rnd() * 0.6) : (0.4 + rnd() * 0.4));
+      const dx = depth === 0 ? Math.cos(toT) : Math.cos(dirBias);
+      const dy = depth === 0 ? Math.sin(toT) : Math.sin(dirBias);
+      const jx = (rnd() - 0.5) * step * 1.3;
+      const x2 = x + dx * L + jx;
+      const y2 = y + dy * L * (0.8 + rnd() * 0.4);
+      g = Math.min(g + gStep, 1);
+      bolt.push({ x1: x, y1: y, x2, y2, g, d: depth });
+      x = x2; y = y2;
+      if (depth === 0 && y >= ty) break;
+      if (depth < 2 && rnd() < 0.26 && i > 1) {
+        let bd = Math.atan2(dy, dx) + (rnd() < 0.5 ? -1 : 1) * (0.45 + rnd() * 0.45);
+        bd = clamp(bd, 0.55, Math.PI - 0.55);   /* keep branches heading downward */
+        grow(x, y, g + 0.02, depth + 1, Math.floor(3 + rnd() * 4), bd);
+      }
+    }
+  })(x0, y0, 0.02, 0, 60, 0);
+}
+function drawSpark(lp, A, t) {
+  ctx.save();
+  ctx.globalAlpha = A;
+  const growP = smooth(clamp(lp / 0.70, 0, 1));
+  const fp = clamp((lp - 0.72) / 0.06, 0, 1);          // return stroke
+  const ag = clamp((lp - 0.78) / 0.22, 0, 1);          // afterglow decay
+  const flash = fp > 0 && fp < 1 ? Math.sin(fp * Math.PI) : 0;
+
+  /* target marker */
+  ctx.strokeStyle = `rgba(185,168,255,${0.25 * (1 - ag) * smooth(lp / 0.25)})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(boltTarget[0], boltTarget[1], 5 + growP * 3, 0, TAU); ctx.stroke();
+  if (lp > 0.72) {
+    const rr = (lp - 0.72) * H * 0.5;
+    ctx.strokeStyle = `rgba(220,210,255,${0.3 * (1 - ag)})`;
+    ctx.beginPath(); ctx.arc(boltTarget[0], boltTarget[1], rr, Math.PI, TAU); ctx.stroke();
+  }
+
+  /* stepped leader / channel */
+  for (const s of bolt) {
+    if (s.g > growP && fp <= 0) continue;
+    let a, wdt, col;
+    if (fp > 0 || ag > 0) {
+      if (s.d === 0) {
+        /* return stroke races bottom-up through the channel */
+        const lit = flash <= 0 || s.g > 1 - fp * 1.35;
+        a = flash > 0 ? (lit ? 0.95 : 0.5) : (1 - ag) * 0.85;
+        wdt = flash > 0 ? (lit ? 2.6 : 1.4) : 1.8;
+        const wh = flash > 0 && lit ? 255 : Math.round(255 - Math.max(ag, flash > 0 ? 0.3 : 0) * 70);
+        col = `rgba(${wh},${wh - 8},255,${a})`;
+      } else {
+        a = flash > 0 ? 0.7 : (1 - ag * 1.8);
+        if (a <= 0) continue;
+        wdt = 1;
+        col = `rgba(200,188,255,${a * 0.7})`;
+      }
+    } else {
+      const flick = reduceMotion ? 0.85 : 0.62 + 0.38 * Math.sin(t * 26 + s.g * 40);
+      a = (s.d === 0 ? 0.55 : 0.30) * flick;
+      /* growing tip is brightest */
+      const nearTip = 1 - clamp((growP - s.g) / 0.08, 0, 1);
+      a += nearTip * 0.4;
+      wdt = s.d === 0 ? 1.4 : 0.9;
+      col = `rgba(185,168,255,${clamp(a, 0, 1)})`;
+    }
+    ctx.strokeStyle = col;
+    ctx.lineWidth = wdt;
+    ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+  }
+
+  /* channel glow during & after the return stroke */
+  if (fp > 0 || (ag > 0 && ag < 1)) {
+    ctx.globalCompositeOperation = "lighter";
+    const ga = flash > 0 ? 0.20 : 0.10 * (1 - ag);
+    ctx.strokeStyle = `rgba(190,175,255,${ga})`;
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    for (const s of bolt) {
+      if (s.d !== 0) continue;
+      ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2);
+    }
+    ctx.stroke();
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  /* full-frame flash */
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(238,234,255,${0.30 * flash})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   ACT IV — THE FILM
+   ============================================================ */
+let spray = [];
+function buildFilm() {
+  const rnd = mulberry32(404);
+  spray = [];
+  for (let i = 0; i < 64; i++) {
+    spray.push({
+      a: rnd() * TAU, sp: 0.5 + rnd() * 0.9,
+      tang: (rnd() - 0.5) * 0.8, sz: 0.8 + rnd() * 1.2
+    });
+  }
+}
+function drawFilm(lp, A, t) {
+  const cx = W * 0.5, cy = H * 0.46, R = M * 0.225;
+  const bp = 0.62;
+  ctx.save();
+  ctx.globalAlpha = A;
+
+  const pDir = Math.atan2(ptr.y - cy, ptr.x - cx);
+  const pDist = Math.hypot(ptr.x - cx, ptr.y - cy);
+  const prox = ptr.active ? clamp(1 - Math.abs(pDist - R) / 220, 0, 1) : 0;
+
+  if (lp < bp) {
+    const q = lp / bp;   /* drain 0..1 */
+    const SEG = 90;
+    ctx.lineCap = "butt";
+    for (let i = 0; i < SEG; i++) {
+      const a0 = (i / SEG) * TAU - Math.PI / 2;
+      const a1 = ((i + 1.15) / SEG) * TAU - Math.PI / 2;
+      const mid = (a0 + a1) / 2;
+      const vn = (1 - Math.cos(mid + Math.PI / 2)) / 2;       /* 0 top → 1 bottom */
+      /* black film: top drains first */
+      const drainA = smooth((vn - q * 0.78) / 0.10 + 0.5);
+      if (drainA <= 0.02) continue;
+      const band = vn * 2.6 - q * 2.2 + (reduceMotion ? 0 : Math.sin(mid * 3 + t * 0.5) * 0.10);
+      const bulge = prox * 0.05 * Math.exp(-Math.pow(angDiff(mid + Math.PI / 2, pDir), 2) / 0.5);
+      const rr = R * (1 + bulge + (reduceMotion ? 0 : Math.sin(mid * 5 + t * 1.2) * 0.004));
+      /* two film-thickness bands for depth */
+      for (let b2 = 0; b2 < 2; b2++) {
+        const hue = (frac(band + b2 * 0.24) * 300 + 130) % 360;
+        ctx.strokeStyle = `hsla(${hue.toFixed(0)},70%,${62 - b2 * 8}%,${((b2 ? 0.38 : 0.62) * drainA).toFixed(3)})`;
+        ctx.lineWidth = b2 ? 2 : 3.1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rr - b2 * 4.5, a0, a1);
+        ctx.stroke();
+      }
+    }
+    /* black-film region hint: faint ghost rim where drained */
+    ctx.strokeStyle = `rgba(234,230,220,${0.05 + q * 0.05})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+    /* specular highlight */
+    ctx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - q * 0.5)})`;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.99, -2.35, -1.75); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,255,255,${0.18 * (1 - q * 0.5)})`;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.985, -2.3, -1.8); ctx.stroke();
+    /* interior sheen */
+    const sheen = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, 0, cx, cy, R);
+    sheen.addColorStop(0, "rgba(200,230,220,.05)");
+    sheen.addColorStop(1, "rgba(200,230,220,0)");
+    ctx.fillStyle = sheen;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+  } else {
+    /* burst */
+    const bq = (lp - bp) / (1 - bp);
+    const a0 = -Math.PI / 2 + 0.4;                 /* burst point near drained top */
+    const gapHalf = Math.pow(bq, 0.72) * Math.PI;
+    if (gapHalf < Math.PI - 0.02) {
+      /* retracting rim */
+      ctx.strokeStyle = `rgba(240,248,246,${0.85 * (1 - bq * 0.5)})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, a0 + gapHalf, a0 + TAU - gapHalf);
+      ctx.stroke();
+      /* bright retraction tips */
+      for (const sgn of [1, -1]) {
+        const ta = a0 + sgn * gapHalf;
+        const tx2 = cx + Math.cos(ta) * R, ty2 = cy + Math.sin(ta) * R;
+        ctx.fillStyle = "rgba(255,255,255,.9)";
+        ctx.beginPath(); ctx.arc(tx2, ty2, 2.4, 0, TAU); ctx.fill();
+      }
+    }
+    /* spray droplets released as the rim passes them */
+    for (const d of spray) {
+      let rel = Math.abs(angDiff(d.a, a0)) / Math.PI;   /* 0..1 when released */
+      const age = Math.pow(bq, 0.72) - rel;
+      if (age <= 0) continue;
+      const ox = cx + Math.cos(d.a) * R, oy = cy + Math.sin(d.a) * R;
+      const vx2 = Math.cos(d.a + d.tang) * d.sp, vy2 = Math.sin(d.a + d.tang) * d.sp;
+      const px2 = ox + vx2 * age * R * 1.3;
+      const py2 = oy + vy2 * age * R * 1.3 + age * age * H * 0.35;
+      const al = clamp(1 - age * 2.1, 0, 1) * clamp(1 - bq, 0, 1);
+      if (al <= 0) continue;
+      ctx.fillStyle = `rgba(226,240,236,${al * 0.8})`;
+      ctx.beginPath(); ctx.arc(px2, py2, d.sz * (1 - age * 0.5), 0, TAU); ctx.fill();
+    }
+    /* mist */
+    if (bq < 0.7) {
+      const mist = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, R * (1 + bq));
+      mist.addColorStop(0, `rgba(200,225,218,${0.05 * (1 - bq / 0.7)})`);
+      mist.addColorStop(1, "rgba(200,225,218,0)");
+      ctx.fillStyle = mist;
+      ctx.beginPath(); ctx.arc(cx, cy, R * (1 + bq), 0, TAU); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function angDiff(a, b) {
+  let d = (a - b) % TAU;
+  if (d > Math.PI) d -= TAU;
+  if (d < -Math.PI) d += TAU;
+  return d;
+}
+
+/* ============================================================
+   ACT V — THE BLINK  (+ epilogue miniatures)
+   ============================================================ */
+function drawBlink(lp, A, t) {
+  ctx.save();
+  ctx.globalAlpha = A;
+  const lidC = lp < 0.42 ? smooth(lp / 0.42)
+             : lp < 0.55 ? 1
+             : 1 - smooth((lp - 0.55) / 0.24);
+
+  /* retinal afterimage — everything the eye just saw, dissolving as it closes */
+  if (lp < 0.55) {
+    const ghost = 0.24 * (1 - lidC) * A;
+    if (ghost > 0.01) {
+      const n = 5, gap2 = Math.min(W * 0.16, 130);
+      const x0 = W / 2 - gap2 * (n - 1) / 2;
+      ctx.save();
+      ctx.globalAlpha = ghost;
+      for (let i = 0; i < n; i++) drawSpecimen(i, x0 + i * gap2, H * 0.46, 26, 1, t);
+      ctx.restore();
+    }
+  }
+
+  if (lidC > 0.001) {
+    const reachU = lidC * H * 0.52, reachL = lidC * H * 0.50;
+    ctx.fillStyle = "rgba(2,1,4,1)";
+    /* upper lid */
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0);
+    ctx.lineTo(W, reachU * 0.86);
+    ctx.quadraticCurveTo(W / 2, reachU * 1.18, 0, reachU * 0.86);
+    ctx.closePath(); ctx.fill();
+    /* lower lid */
+    ctx.beginPath();
+    ctx.moveTo(0, H); ctx.lineTo(W, H);
+    ctx.lineTo(W, H - reachL * 0.86);
+    ctx.quadraticCurveTo(W / 2, H - reachL * 1.18, 0, H - reachL * 0.86);
+    ctx.closePath(); ctx.fill();
+    /* soft lash-line highlights */
+    ctx.strokeStyle = `rgba(201,162,126,${0.30 * lidC})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, reachU * 0.86);
+    ctx.quadraticCurveTo(W / 2, reachU * 1.18, W, reachU * 0.86);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, H - reachL * 0.86);
+    ctx.quadraticCurveTo(W / 2, H - reachL * 1.18, W, H - reachL * 0.86);
+    ctx.stroke();
+  }
+
+  /* epilogue: the five specimens, small, in a row */
+  const fin = smooth(clamp((lp - 0.66) / 0.26, 0, 1));
+  if (fin > 0.01) {
+    const n = 5;
+    const gap2 = Math.min(W * 0.13, 96);
+    const y0 = H * 0.30;
+    const x0 = W / 2 - gap2 * (n - 1) / 2;
+    for (let i = 0; i < n; i++) {
+      const st = smooth(clamp((fin - i * 0.10) / 0.5, 0, 1));
+      if (st <= 0.01) continue;
+      drawSpecimen(i, x0 + i * gap2, y0, 15, st, t);
+    }
+    /* hairline beneath the row */
+    ctx.strokeStyle = `rgba(234,230,220,${0.14 * fin})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0 - gap2 * 0.45, y0 + 34); ctx.lineTo(x0 + gap2 * (n - 0.55), y0 + 34);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawSpecimen(i, x, y, s, a, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha *= a;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const breathe = reduceMotion ? 0 : Math.sin(t * 1.4 + i * 1.7) * 0.05;
+  ctx.scale(1 + breathe, 1 + breathe);
+  if (i === 0) {           /* flame */
+    ctx.fillStyle = "rgba(232,130,58,.85)";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.42, s * 0.6);
+    ctx.quadraticCurveTo(-s * 0.62, -s * 0.1, 0, -s * 0.85);
+    ctx.quadraticCurveTo(s * 0.62, -s * 0.1, s * 0.42, s * 0.6);
+    ctx.closePath(); ctx.fill();
+  } else if (i === 1) {    /* crown */
+    ctx.strokeStyle = "rgba(215,228,238,.85)"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(0, s * 0.5, s * 0.8, s * 0.24, 0, 0, TAU); ctx.stroke();
+    for (const dx of [-0.7, 0, 0.7]) {
+      ctx.beginPath();
+      ctx.moveTo(dx * s, s * 0.45);
+      ctx.quadraticCurveTo(dx * s * 1.5, -s * 0.1, dx * s * 1.25, -s * 0.55);
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(dx * s * 1.25, -s * 0.72, 1.4, 0, TAU);
+      ctx.fillStyle = "rgba(215,228,238,.85)"; ctx.fill();
+    }
+  } else if (i === 2) {    /* bolt */
+    ctx.strokeStyle = "rgba(185,168,255,.9)"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.15, -s * 0.85);
+    ctx.lineTo(s * 0.25, -s * 0.15);
+    ctx.lineTo(-s * 0.1, 0);
+    ctx.lineTo(s * 0.2, s * 0.8);
+    ctx.stroke();
+  } else if (i === 3) {    /* bubble */
+    const hue = (t * 24 + 160) % 360;
+    ctx.strokeStyle = `hsla(${hue},55%,66%,.85)`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.72, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, s * 0.70, -2.3, -1.85); ctx.stroke();
+  } else {                 /* closed eye */
+    ctx.strokeStyle = "rgba(201,162,126,.9)"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.8, 0);
+    ctx.quadraticCurveTo(0, s * 0.55, s * 0.8, 0);
+    ctx.stroke();
+    for (const lx of [-0.45, 0, 0.45]) {
+      ctx.beginPath();
+      ctx.moveTo(lx * s, s * (0.5 - Math.abs(lx) * 0.35));
+      ctx.lineTo(lx * s, s * (0.72 - Math.abs(lx) * 0.35));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   chrome / bookkeeping
+   ============================================================ */
+const tcEl = document.getElementById("tc");
+const tcWrap = document.querySelector(".timecode");
+const railFill = document.getElementById("railFill");
+const railDot = document.getElementById("railDot");
+const railEl = document.getElementById("rail");
+const actIndicator = document.getElementById("actIndicator");
+let curActIdx = 0, ticked = false;
+
+function placeRailTicks() {
+  railEl.querySelectorAll("s").forEach(el => el.remove());
+  for (let i = 1; i < SCENES.length; i++) {
+    const tk = document.createElement("s");
+    tk.style.top = (ranges[SCENES[i]][0] * 100).toFixed(2) + "%";
+    railEl.appendChild(tk);
+  }
+}
+function setAct(idx) {
+  if (idx === curActIdx) return;
+  curActIdx = idx;
+  actIndicator.style.opacity = "0";
+  setTimeout(() => {
+    actIndicator.textContent = ACT_LABELS[idx];
+    actIndicator.style.opacity = "1";
+  }, 260);
+  document.documentElement.style.setProperty("--accent", ACT_COLORS[idx]);
+}
+
+let hintHidden = false;
+function onScroll() {
+  scroll = clamp((scrollY || 0) / docH, 0, 1);
+  if (!hintHidden && scrollY > 40) {
+    hintHidden = true;
+    document.getElementById("hint").style.opacity = "0";
+  }
+}
+addEventListener("scroll", onScroll, { passive: true });
+
+const io = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) e.target.classList.add("visible");
+}, { threshold: 0.25 });
+document.querySelectorAll(".blurb").forEach(b => io.observe(b));
+
+/* ---------- resize ---------- */
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 1.75);
+  W = innerWidth; H = innerHeight; M = Math.min(W, H);
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  buildIgnition(); buildCrown(); buildBolt(); buildFilm();
+  measure();
+}
+addEventListener("resize", resize, { passive: true });
+
+/* ---------- main loop ---------- */
+let curWeights = null;
+const drawFns = {
+  ignition: drawIgnition, crown: drawCrown, spark: drawSpark,
+  film: drawFilm, blink: drawBlink
+};
+
+function frame() {
+  step(performance.now() / 1000);
+  requestAnimationFrame(frame);
+}
+function step(t) {
+
+  wind *= 0.94;
+  if (!ptr.active) ptr.vx *= 0.9;
+  wind += clamp(ptr.vx, -40, 40) * 0.06;
+
+  sScroll += (scroll - sScroll) * (reduceMotion ? 1 : 0.10);
+  const p = sScroll;
+  const w = sceneWeights(p);
+  curWeights = w;
+
+  /* timecode from raw scroll — instant response */
+  const tm = elapsed(scroll);
+  tcEl.textContent = Math.min(tm, 1).toFixed(6);
+  if (tm >= 0.9999 && !ticked) { ticked = true; tcWrap.classList.add("tick"); }
+  else if (tm < 0.9999 && ticked) { ticked = false; tcWrap.classList.remove("tick"); }
+
+  /* act indicator + accent from dominant scene */
+  const wRaw = sceneWeights(scroll);
+  let bi = 0, bv = -1;
+  for (let i = 0; i < SCENES.length; i++) if (wRaw[SCENES[i]] > bv) { bv = wRaw[SCENES[i]]; bi = i; }
+  setAct(bi);
+
+  railFill.style.height = (scroll * 100).toFixed(2) + "%";
+  railDot.style.top = (scroll * 100).toFixed(2) + "%";
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+  for (const name of SCENES) {
+    if (w[name] > 0.004) drawFns[name](localP(name, p), w[name], t);
+  }
+}
+
+/* dev/verification hook: scrub to a progress point and render one frame */
+window.__ephemera = {
+  scrub(p) { scroll = clamp(p, 0, 1); sScroll = scroll; step(performance.now() / 1000); }
+};
+
+/* ---------- loader: exactly one second ---------- */
+const loader = document.getElementById("loader");
+const loadTc = document.getElementById("loadTc");
+const loadFill = document.getElementById("loadFill");
+function boot() {
+  resize();
+  onScroll();
+  sScroll = scroll;
+  requestAnimationFrame(frame);
+  if (reduceMotion) { loader.classList.add("done"); return; }
+  setTimeout(() => loader.classList.add("done"), 1900);   // rAF-throttle fallback
+  const t0 = performance.now();
+  (function tick() {
+    const u = clamp((performance.now() - t0) / 1000, 0, 1);
+    loadTc.textContent = u.toFixed(6);
+    loadFill.style.width = (u * 100).toFixed(1) + "%";
+    if (u < 1) requestAnimationFrame(tick);
+    else { loadTc.textContent = "1.000000"; loader.classList.add("done"); }
+  })();
+}
+if (document.readyState === "complete" || document.readyState === "interactive") boot();
+else addEventListener("DOMContentLoaded", boot);
+addEventListener("load", () => { measure(); onScroll(); });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>rawan.dev — Monogram Terminal</title>
+<meta name="description" content="Rawan Hassan — architect, humanitarian, product & web designer. Portfolio." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Merriweather:ital,wght@1,300;0,700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"><span class="rail left"></span><span class="rail right"></span></div>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="#top">rawan <span>hassan</span></a>
+    <nav class="nav-desktop" aria-label="Primary">
+      <a href="#about">about</a>
+      <a href="#work">work</a>
+      <a href="#architecture">architecture</a>
+      <a href="#projects">projects</a>
+      <a class="pill" href="#contact">contact</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <button class="close" id="menuClose" aria-label="Close menu">×</button>
+  <nav>
+    <a href="#about">about</a>
+    <a href="#work">work</a>
+    <a href="#architecture">architecture</a>
+    <a href="#projects">projects</a>
+    <a href="#contact">contact</a>
+  </nav>
+</aside>
+
+<main id="top">
+  <section class="hero wrap reveal">
+    <p class="path">~/rawan-hassan</p>
+    <h1 class="hero-title">
+      <span>Architect &amp;</span>
+      <span>Systems Designer</span>
+    </h1>
+    <p class="hero-lede">
+      Based in Duhok, Kurdistan. I build across three surfaces —
+      <em>the built environment</em>, digital products, and
+      <em>humanitarian systems</em> — with a bias toward calm interfaces
+      and maintainable structure.
+    </p>
+  </section>
+
+  <section class="wrap torch-section reveal" aria-label="Featured work">
+    <div class="torch" id="torch" tabindex="0" role="region" aria-label="Move your cursor across the mosaic to reveal projects in colour">
+      <div class="mosaic mosaic-dim" aria-hidden="true">
+        <div class="tile t-hero"><img src="img/lantern-palace-1.jpg" alt=""/></div>
+        <div class="tile t-tall"><img src="img/hearth-4-wide.jpg" alt=""/></div>
+        <div class="tile t-wide"><img src="img/ember-gate-5-aerial.jpg" alt=""/></div>
+        <div class="tile"><img src="img/stone-veil-4-interior.jpg" alt=""/></div>
+        <div class="tile"><img src="img/quiet-courtyard-1.jpg" alt=""/></div>
+        <div class="tile t-mid"><img src="img/extra-1.jpg" alt=""/></div>
+        <div class="tile t-wide2"><img src="img/extra-2.jpg" alt=""/></div>
+        <div class="tile"><img src="img/extra-3.jpg" alt=""/></div>
+        <div class="tile"><img src="img/extra-4.jpg" alt=""/></div>
+        <div class="tile"><img src="img/extra-5.jpg" alt=""/></div>
+        <div class="tile"><img src="img/extra-6.jpg" alt=""/></div>
+        <div class="tile"><img src="img/extra-7.jpg" alt=""/></div>
+        <div class="tile"><img src="img/ember-gate-1.jpg" alt=""/></div>
+        <div class="tile"><img src="img/quiet-courtyard-3.jpg" alt=""/></div>
+        <div class="tile"><img src="img/hearth-1.jpg" alt=""/></div>
+        <div class="tile"><img src="img/hearth-5-sofa.jpg" alt=""/></div>
+        <div class="tile"><img src="img/gilded-room-1.jpg" alt=""/></div>
+        <div class="tile"><img src="img/stone-veil-1.jpg" alt=""/></div>
+        <div class="tile"><img src="img/extra-8.jpg" alt=""/></div>
+      </div>
+      <div class="mosaic mosaic-lit">
+        <div class="tile t-hero"><img src="img/lantern-palace-1.jpg" alt="The Lantern Palace"/></div>
+        <div class="tile t-tall"><img src="img/hearth-4-wide.jpg" alt="The Hearth — wide interior"/></div>
+        <div class="tile t-wide"><img src="img/ember-gate-5-aerial.jpg" alt="The Ember Gate — aerial"/></div>
+        <div class="tile"><img src="img/stone-veil-4-interior.jpg" alt="The Stone Veil — gallery interior"/></div>
+        <div class="tile"><img src="img/quiet-courtyard-1.jpg" alt="The Quiet Courtyard — plan from above"/></div>
+        <div class="tile t-mid"><img src="img/extra-1.jpg" alt="Studio study — layered tower"/></div>
+        <div class="tile t-wide2"><img src="img/extra-2.jpg" alt="Studio study — earthen living room"/></div>
+        <div class="tile"><img src="img/extra-3.jpg" alt="Studio study — mountain house"/></div>
+        <div class="tile"><img src="img/extra-4.jpg" alt="Studio study — desert domes"/></div>
+        <div class="tile"><img src="img/extra-5.jpg" alt="Studio study — draped boutique"/></div>
+        <div class="tile"><img src="img/extra-6.jpg" alt="Studio study — gilded showroom"/></div>
+        <div class="tile"><img src="img/extra-7.jpg" alt="Studio study — woven timber pavilion"/></div>
+        <div class="tile"><img src="img/ember-gate-1.jpg" alt="The Ember Gate — gateway"/></div>
+        <div class="tile"><img src="img/quiet-courtyard-3.jpg" alt="The Quiet Courtyard — pool"/></div>
+        <div class="tile"><img src="img/hearth-1.jpg" alt="The Hearth — fire corner"/></div>
+        <div class="tile"><img src="img/hearth-5-sofa.jpg" alt="The Hearth — warmth"/></div>
+        <div class="tile"><img src="img/gilded-room-1.jpg" alt="The Gilded Room"/></div>
+        <div class="tile"><img src="img/stone-veil-1.jpg" alt="The Stone Veil — street elevation"/></div>
+        <div class="tile"><img src="img/extra-8.jpg" alt="Studio study — vaulted lounge"/></div>
+      </div>
+      <div class="torch-copy">
+        <p class="path">~/featured · the studio</p>
+        <h3>Six worlds, one lantern. <em>Move the light.</em></h3>
+        <p>A mosaic of ANKIDA — brick, limestone, plaster, oak. Colour arrives wherever you point.</p>
+        <a class="pill ghost" href="#architecture">See all projects <span>→</span></a>
+      </div>
+      <p class="torch-hint"><span class="torch-hint-dot"></span>move the cursor</p>
+    </div>
+  </section>
+
+  <section class="wrap about reveal" id="about">
+    <div class="about-copy">
+      <p class="path">... /about me ...</p>
+      <p class="about-lede">
+        Before I designed for beauty, I worked where <em>shelter meant survival</em> —
+        seven years across humanitarian and development work in Kurdistan
+        with GIZ, ACTED, Harikar and others, with the protection of
+        heritage running quietly through all of it.
+      </p>
+      <p class="about-body">
+        Architecture was never a departure from that work.
+        <em>It is the same work, continued in stone.</em>
+        Today I lead <strong>ANKIDA</strong>, a Kurdistan studio drawing across three strata —
+        impossible concepts, built architecture, and heritage.
+      </p>
+    </div>
+    <div class="portrait">
+      <img class="portrait-img" src="img/portrait.jpg" alt="Rawan Hassan"/>
+      <div class="portrait-fade"></div>
+    </div>
+  </section>
+
+  <section class="wrap stack reveal">
+    <p class="path">~/practice</p>
+    <p class="stack-lede">Five surfaces the studio works across.</p>
+    <div class="stack-grid">
+      <article class="card">
+        <div class="badge">01</div>
+        <h4>AI Concepts</h4>
+        <p class="mono-list">Impossible builds / concept generation / design studies / speculative masterplans</p>
+      </article>
+      <article class="card">
+        <div class="badge">02</div>
+        <h4>Architecture &amp; Interior</h4>
+        <p class="mono-list">Residential / hospitality &amp; commercial / interior design / construction documents</p>
+      </article>
+      <article class="card">
+        <div class="badge">03</div>
+        <h4>Heritage &amp; Culture</h4>
+        <p class="mono-list">Preservation strategy / cultural-rights advisory / ministry &amp; NGO counsel / heritage-led design</p>
+      </article>
+      <article class="card">
+        <div class="badge">04</div>
+        <h4>Visualization</h4>
+        <p class="mono-list">Renders &amp; stills / walkthroughs / material studies / presentation sets</p>
+      </article>
+      <article class="card">
+        <div class="badge">05</div>
+        <h4>Web &amp; Digital</h4>
+        <p class="mono-list">Studio &amp; portfolio sites / art direction / interactive scroll stories / front-end build</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap work reveal" id="work">
+    <p class="path">~/work</p>
+    <ol class="timeline">
+      <li>
+        <span class="year">now</span>
+        <div>
+          <h4>ANKIDA <span class="role">— founder &amp; principal architect</span></h4>
+          <p class="meta">Duhok, Kurdistan · architecture between sky, earth &amp; eternity</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2024–25</span>
+        <div>
+          <h4>GIZ <span class="role">— Adviser</span></h4>
+          <p class="meta">Gender &amp; economic inclusion · advisory to MoLSA / DoLSA · grant oversight, partner compliance</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2023–24</span>
+        <div>
+          <h4>Elbarlament <span class="role">— Outreach Coordinator</span></h4>
+          <p class="meta">Civic participation &amp; cultural rights · partnerships with NGOs, ministries, cultural institutions</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2022–23</span>
+        <div>
+          <h4>ACTED <span class="role">— Livelihoods &amp; Youth Project Manager</span></h4>
+          <p class="meta">500+ youth trained · 45 startup grants tied to culture, heritage &amp; archaeological sites</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2021–22</span>
+        <div>
+          <h4>ACTED <span class="role">— Food Security &amp; Livelihoods Project Manager</span></h4>
+          <p class="meta">Rehabilitation of the <em>Khenes archaeological site</em> · 15 Cash-for-Work sites, 1,900 workers</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2021</span>
+        <div>
+          <h4>Harikar NGO <span class="role">— Programme Coordinator</span></h4>
+          <p class="meta">Kurdistan &amp; MENA · proposal development, M&amp;E frameworks, partner reporting</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2020–21</span>
+        <div>
+          <h4>GIZ <span class="role">— Junior Project Adviser</span></h4>
+          <p class="meta">Technical support to implementing partners · grant M&amp;E · field visits</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2020</span>
+        <div>
+          <h4>Warar NGO <span class="role">— Project Manager</span></h4>
+          <p class="meta">Duhok</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2019–20</span>
+        <div>
+          <h4>Harikar NGO <span class="role">— Project Officer</span></h4>
+          <p class="meta">Duhok</p>
+        </div>
+      </li>
+      <li>
+        <span class="year">2018</span>
+        <div>
+          <h4>Mission East <span class="role">— Partnership Assistant</span></h4>
+          <p class="meta">First field role</p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="path" style="margin-top:40px">~/education</p>
+    <ol class="timeline" style="margin-top:8px">
+      <li>
+        <span class="year">2014–19</span>
+        <div>
+          <h4>University of Duhok <span class="role">— B.Arch., Architecture</span></h4>
+          <p class="meta">Duhok, Kurdistan</p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="path" style="margin-top:40px">~/worked-alongside</p>
+    <ul class="fields">
+      <li>Directorate of Antiquities &amp; Heritage</li>
+      <li>Livelihoods &amp; Youth</li>
+      <li>Food Security &amp; Livelihoods</li>
+      <li>Gender &amp; Economic Inclusion</li>
+      <li>Cultural Rights &amp; Heritage Protection</li>
+      <li>Civic Participation</li>
+    </ul>
+
+    <p class="total"><em>The same work, continued in stone.</em></p>
+  </section>
+
+  <section class="wrap projects reveal" id="projects">
+    <header class="projects-head">
+      <div>
+        <p class="path">cd projects/</p>
+        <p class="projects-lede">Web pieces, invitations, and interactive ideas &mdash; each one lives at its own page. <em>Drag to explore.</em></p>
+      </div>
+      <div class="arch-controls">
+        <button class="icon-btn" data-strip-prev="projects" aria-label="Previous"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn" data-strip-next="projects" aria-label="Next"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </header>
+
+    <div class="strip proj-strip" data-strip="projects">
+      <a class="proj-card" href="https://ankida-studio.vercel.app/" target="_blank" rel="noopener">
+        <span class="proj-code">01 · brand site</span>
+        <h4>ANKIDA</h4>
+        <p><em>Every eternity begins as a line on black.</em></p>
+        <ul class="tags"><li>brand</li><li>editorial</li></ul>
+      </a>
+
+      <a class="proj-card" href="https://sirvio.vercel.app/" target="_blank" rel="noopener">
+        <span class="proj-code">02 · product</span>
+        <h4>Sirvio</h4>
+        <p>Service, mastered &mdash; a POS built around the real cashier tempo.</p>
+        <ul class="tags"><li>SaaS</li><li>MENA</li><li>product</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/halcyon.html" target="_blank" rel="noopener">
+        <span class="proj-code">03 · WebGL</span>
+        <h4>HALCYON</h4>
+        <p>An atlas of impossible architecture. Scroll into buildings that don&rsquo;t exist.</p>
+        <ul class="tags"><li>three.js</li><li>editorial</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/strata.html" target="_blank" rel="noopener">
+        <span class="proj-code">04 · scroll piece</span>
+        <h4>STRATA</h4>
+        <p>Excavate the page. What you seek is beneath.</p>
+        <ul class="tags"><li>scroll</li><li>interaction</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/gravitas.html" target="_blank" rel="noopener">
+        <span class="proj-code">05 · type toy</span>
+        <h4>GRAVITAS</h4>
+        <p>Typography with mass. Come close &mdash; the type falls toward your hand.</p>
+        <ul class="tags"><li>type</li><li>physics</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/ephemera.html" target="_blank" rel="noopener">
+        <span class="proj-code">06 · essay</span>
+        <h4>EPHEMERA</h4>
+        <p>One second, seen properly.</p>
+        <ul class="tags"><li>essay</li><li>motion</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/orea.html" target="_blank" rel="noopener">
+        <span class="proj-code">07 · brand story</span>
+        <h4>OR&Eacute;A</h4>
+        <p>The birth of a fragrance &mdash; a scent, staged as a shader.</p>
+        <ul class="tags"><li>brand</li><li>WebGL</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/kola.html" target="_blank" rel="noopener">
+        <span class="proj-code">08 · product story</span>
+        <h4>Kola</h4>
+        <p>Shake it &mdash; then hold on. A bottle told as a scene.</p>
+        <ul class="tags"><li>brand</li><li>motion</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/descent.html" target="_blank" rel="noopener">
+        <span class="proj-code">09 · personal</span>
+        <h4>Descent</h4>
+        <p><em>Rawan builds worlds.</em> A personal descent through sky, earth &amp; eternity.</p>
+        <ul class="tags"><li>personal</li><li>sound</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/constellation.html" target="_blank" rel="noopener">
+        <span class="proj-code">10 · invitation</span>
+        <h4>Constellation of Two</h4>
+        <p>Two stars &amp; one sky &mdash; a wedding invitation as a night sky.</p>
+        <ul class="tags"><li>invitation</li><li>three.js</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/golden-thread.html" target="_blank" rel="noopener">
+        <span class="proj-code">11 · invitation</span>
+        <h4>The Golden Thread</h4>
+        <p>Two lives &amp; one thread &mdash; a wedding invitation woven in gold.</p>
+        <ul class="tags"><li>invitation</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/sadin-silk.html" target="_blank" rel="noopener">
+        <span class="proj-code">12 · invitation</span>
+        <h4>Sadin &amp; Silk</h4>
+        <p>Groom &amp; bride &mdash; an invitation in silk and soft light.</p>
+        <ul class="tags"><li>invitation</li></ul>
+      </a>
+
+      <a class="proj-card" href="projects/two-rivers.html" target="_blank" rel="noopener">
+        <span class="proj-code">13 · invitation</span>
+        <h4>Two Rivers</h4>
+        <p>Groom &amp; bride, meeting at the confluence.</p>
+        <ul class="tags"><li>invitation</li></ul>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap arch reveal" id="architecture">
+    <p class="path">~/architecture · ankida</p>
+    <p class="arch-lede">Six pieces from <em>ANKIDA</em>, my architecture studio and content brand. Each project is a <em>strip</em> — drag, swipe, or use the arrows to move through the frames.</p>
+
+    <article class="arch-project">
+      <header class="arch-head">
+        <div>
+          <p class="arch-code">AN · SKY — 01</p>
+          <h4>The Stone Veil.</h4>
+          <p class="arch-meta">Gallery facade · concept · cast plaster</p>
+          <p class="arch-body">A classical street facade re-dressed in a single cast veil — plaster poured over old bones until the ornament begins to move. The arches stay. <em>The rules don't.</em> At dusk the folds catch the shop light and the whole wall breathes.</p>
+        </div>
+        <div class="arch-controls">
+          <button class="icon-btn" data-strip-prev="stone-veil" aria-label="Previous frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-btn" data-strip-next="stone-veil" aria-label="Next frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </header>
+      <div class="strip" data-strip="stone-veil">
+        <div class="strip-slide tall"><img src="img/stone-veil-0-sketch.jpg" alt="The Stone Veil — sketch to built, side by side" loading="lazy"/><span class="idx">01 / 05</span><span class="cap"><span>Sketch → built</span><em>the argument</em></span></div>
+        <div class="strip-slide"><img src="img/stone-veil-1.jpg" alt="The Stone Veil — street elevation" loading="lazy"/><span class="idx">02 / 05</span><span class="cap"><span>Street elevation</span><em>dusk</em></span></div>
+        <div class="strip-slide"><img src="img/stone-veil-2.jpg" alt="The Stone Veil — the fold" loading="lazy"/><span class="idx">03 / 05</span><span class="cap"><span>The fold, close</span><em>detail</em></span></div>
+        <div class="strip-slide tall"><img src="img/stone-veil-4-interior.jpg" alt="The Stone Veil — inside the veil, gallery interior" loading="lazy"/><span class="idx">04 / 05</span><span class="cap"><span>Inside the veil</span><em>gallery</em></span></div>
+        <div class="strip-slide"><img src="img/stone-veil-3.jpg" alt="The Stone Veil — under shop light" loading="lazy"/><span class="idx">05 / 05</span><span class="cap"><span>Shop light, evening</span><em>on the veil</em></span></div>
+      </div>
+    </article>
+
+    <article class="arch-project">
+      <header class="arch-head">
+        <div>
+          <p class="arch-code">KI · EARTH — 01</p>
+          <h4>The Quiet Courtyard.</h4>
+          <p class="arch-meta">Courtyard villa · design development · board-formed concrete</p>
+          <p class="arch-body">Seen from above, the plan is honest: concrete frames, still water, one olive tree doing the work of a garden. Every room faces <em>inward</em>, toward the pool and the quiet. The city can wait outside.</p>
+        </div>
+        <div class="arch-controls">
+          <button class="icon-btn" data-strip-prev="quiet-courtyard" aria-label="Previous frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-btn" data-strip-next="quiet-courtyard" aria-label="Next frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </header>
+      <div class="strip" data-strip="quiet-courtyard">
+        <div class="strip-slide tall"><img src="img/quiet-courtyard-0-sketch.jpg" alt="The Quiet Courtyard — annotated 3D sketch: wood ceiling, stone fireplace, kitchen, pond, furniture" loading="lazy"/><span class="idx">01 / 09</span><span class="cap"><span>Sketch → built</span><em>the argument</em></span></div>
+        <div class="strip-slide tall"><img src="img/quiet-courtyard-0-plan.jpg" alt="The Quiet Courtyard — annotated plan of kitchen, courtyard, deck and pool" loading="lazy"/><span class="idx">02 / 09</span><span class="cap"><span>The plan, drawn</span><em>top down</em></span></div>
+        <div class="strip-slide"><img src="img/quiet-courtyard-1.jpg" alt="The Quiet Courtyard — plan from above" loading="lazy"/><span class="idx">03 / 09</span><span class="cap"><span>The plan, from the sky</span><em>overview</em></span></div>
+        <div class="strip-slide tall"><img src="img/quiet-courtyard-4-approach.jpg" alt="The Quiet Courtyard — approach, vertical garden, pool reflection" loading="lazy"/><span class="idx">04 / 09</span><span class="cap"><span>Approach, vertical garden</span><em>morning</em></span></div>
+        <div class="strip-slide"><img src="img/quiet-courtyard-2.jpg" alt="The Quiet Courtyard — water and shade" loading="lazy"/><span class="idx">05 / 09</span><span class="cap"><span>Water and shade</span><em>midday</em></span></div>
+        <div class="strip-slide tall"><img src="img/quiet-courtyard-5-lounge.jpg" alt="The Quiet Courtyard — lounge over pool, timber platforms" loading="lazy"/><span class="idx">06 / 09</span><span class="cap"><span>Timber, over water</span><em>settled</em></span></div>
+        <div class="strip-slide"><img src="img/quiet-courtyard-3.jpg" alt="The Quiet Courtyard — pool and olive" loading="lazy"/><span class="idx">07 / 09</span><span class="cap"><span>Olive, still pool</span><em>quiet</em></span></div>
+        <div class="strip-slide tall"><img src="img/quiet-courtyard-6-detail.jpg" alt="The Quiet Courtyard — concrete and teak detail" loading="lazy"/><span class="idx">08 / 09</span><span class="cap"><span>Concrete &amp; teak</span><em>detail</em></span></div>
+        <div class="strip-slide tall"><img src="img/quiet-courtyard-7-night.jpg" alt="The Quiet Courtyard — night, lit pool, olive tree" loading="lazy"/><span class="idx">09 / 09</span><span class="cap"><span>Night, the pool lit</span><em>closer</em></span></div>
+      </div>
+    </article>
+
+    <article class="arch-project">
+      <header class="arch-head">
+        <div>
+          <p class="arch-code">KI · EARTH — 02</p>
+          <h4>The Lantern Palace.</h4>
+          <p class="arch-meta">Palace residence · concept · carved limestone</p>
+          <p class="arch-body">Limestone walls carved like fabric, brass screens glowing from within, and a pool that doubles the whole performance. At sunset the house stops being architecture and becomes a <em>lantern</em> the garden gathers around.</p>
+        </div>
+        <div class="arch-controls">
+          <button class="icon-btn" data-strip-prev="lantern-palace" aria-label="Previous frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-btn" data-strip-next="lantern-palace" aria-label="Next frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </header>
+      <div class="strip" data-strip="lantern-palace">
+        <div class="strip-slide tall"><img src="img/lantern-palace-0-sketch.jpg" alt="The Lantern Palace — annotated sketch of stone facade, bronze arch, lantern, pool reflection" loading="lazy"/><span class="idx">01 / 07</span><span class="cap"><span>Sketch → built</span><em>the argument</em></span></div>
+        <div class="strip-slide"><img src="img/lantern-palace-1.jpg" alt="The Lantern Palace — across the pool" loading="lazy"/><span class="idx">02 / 07</span><span class="cap"><span>Across the pool</span><em>dusk</em></span></div>
+        <div class="strip-slide tall"><img src="img/lantern-palace-5-wide.jpg" alt="The Lantern Palace — full facade with palm and pool" loading="lazy"/><span class="idx">03 / 07</span><span class="cap"><span>The full facade</span><em>palm, pool</em></span></div>
+        <div class="strip-slide tall"><img src="img/lantern-palace-4-aerial.jpg" alt="The Lantern Palace — aerial view of pool terrace with seating" loading="lazy"/><span class="idx">04 / 07</span><span class="cap"><span>From above</span><em>the terrace</em></span></div>
+        <div class="strip-slide"><img src="img/lantern-palace-2.jpg" alt="The Lantern Palace — the arch, lit" loading="lazy"/><span class="idx">05 / 07</span><span class="cap"><span>The arch, lit</span><em>brass</em></span></div>
+        <div class="strip-slide tall"><img src="img/lantern-palace-6-corner.jpg" alt="The Lantern Palace — corner approach with lantern, chairs, palms" loading="lazy"/><span class="idx">06 / 07</span><span class="cap"><span>Corner, lantern</span><em>arrival</em></span></div>
+        <div class="strip-slide"><img src="img/lantern-palace-3.jpg" alt="The Lantern Palace — garden approach" loading="lazy"/><span class="idx">07 / 07</span><span class="cap"><span>Garden, approach</span><em>evening</em></span></div>
+      </div>
+    </article>
+
+    <article class="arch-project">
+      <header class="arch-head">
+        <div>
+          <p class="arch-code">KI · EARTH — 03</p>
+          <h4>The Hearth.</h4>
+          <p class="arch-meta">Mountain house · built · oak &amp; stone</p>
+          <p class="arch-body">Snow at the window, fire in the wall, and pale oak everywhere the hand might rest. The room is built around one idea — that <em>warmth is not a temperature but a geometry</em>, and it points at the fireplace.</p>
+        </div>
+        <div class="arch-controls">
+          <button class="icon-btn" data-strip-prev="hearth" aria-label="Previous frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-btn" data-strip-next="hearth" aria-label="Next frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </header>
+      <div class="strip" data-strip="hearth">
+        <div class="strip-slide tall"><img src="img/hearth-0-sketch.jpg" alt="The Hearth — sketch to built, side by side" loading="lazy"/><span class="idx">01 / 07</span><span class="cap"><span>Sketch → built</span><em>the argument</em></span></div>
+        <div class="strip-slide tall"><img src="img/hearth-4-wide.jpg" alt="The Hearth — living and kitchen at dusk" loading="lazy"/><span class="idx">02 / 07</span><span class="cap"><span>Winter, welcome</span><em>the whole room</em></span></div>
+        <div class="strip-slide"><img src="img/hearth-1.jpg" alt="The Hearth — the fire corner" loading="lazy"/><span class="idx">03 / 07</span><span class="cap"><span>The fire corner</span><em>evening</em></span></div>
+        <div class="strip-slide tall"><img src="img/hearth-5-sofa.jpg" alt="The Hearth — sectional sofa, candles, fur throw" loading="lazy"/><span class="idx">04 / 07</span><span class="cap"><span>Warmth is a geometry</span><em>settled</em></span></div>
+        <div class="strip-slide tall"><img src="img/hearth-6-sink.jpg" alt="The Hearth — snow at the kitchen window" loading="lazy"/><span class="idx">05 / 07</span><span class="cap"><span>Snow at the window</span><em>kitchen</em></span></div>
+        <div class="strip-slide tall"><img src="img/hearth-7-curtain.jpg" alt="The Hearth — sheer curtains, snowy forest" loading="lazy"/><span class="idx">06 / 07</span><span class="cap"><span>Sheer, curtains drawn</span><em>quiet</em></span></div>
+        <div class="strip-slide"><img src="img/hearth-2.jpg" alt="The Hearth — morning light" loading="lazy"/><span class="idx">07 / 07</span><span class="cap"><span>Morning light</span><em>oak</em></span></div>
+      </div>
+    </article>
+
+    <article class="arch-project">
+      <header class="arch-head">
+        <div>
+          <p class="arch-code">DA · ETERNITY — 01</p>
+          <h4>The Ember Gate.</h4>
+          <p class="arch-meta">Gateway residence · concept · handmade brick</p>
+          <p class="arch-body">A pointed arch deep enough to be a room, laid in brick the color of late afternoon. The lattice gate filters the street into patterns; the lantern keeps the old rules of hospitality. <em>New building, ancient manners.</em></p>
+        </div>
+        <div class="arch-controls">
+          <button class="icon-btn" data-strip-prev="ember-gate" aria-label="Previous frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-btn" data-strip-next="ember-gate" aria-label="Next frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </header>
+      <div class="strip" data-strip="ember-gate">
+        <div class="strip-slide tall"><img src="img/ember-gate-0-sketch.jpg" alt="The Ember Gate — sketch to built, side by side" loading="lazy"/><span class="idx">01 / 06</span><span class="cap"><span>Sketch → built</span><em>the argument</em></span></div>
+        <div class="strip-slide"><img src="img/ember-gate-1.jpg" alt="The Ember Gate — the gateway" loading="lazy"/><span class="idx">02 / 06</span><span class="cap"><span>The gateway</span><em>late afternoon</em></span></div>
+        <div class="strip-slide tall"><img src="img/ember-gate-4-street.jpg" alt="The Ember Gate — street angle with cascading greenery" loading="lazy"/><span class="idx">03 / 06</span><span class="cap"><span>The block, side-on</span><em>brick &amp; ivy</em></span></div>
+        <div class="strip-slide tall"><img src="img/ember-gate-5-aerial.jpg" alt="The Ember Gate — aerial view of forecourt" loading="lazy"/><span class="idx">04 / 06</span><span class="cap"><span>From above</span><em>the forecourt</em></span></div>
+        <div class="strip-slide"><img src="img/ember-gate-2.jpg" alt="The Ember Gate — brick, bond and shadow" loading="lazy"/><span class="idx">05 / 06</span><span class="cap"><span>Brick, bond and shadow</span><em>detail</em></span></div>
+        <div class="strip-slide"><img src="img/ember-gate-3.jpg" alt="The Ember Gate — lantern lit" loading="lazy"/><span class="idx">06 / 06</span><span class="cap"><span>Lantern, lit</span><em>hospitality</em></span></div>
+      </div>
+    </article>
+
+    <article class="arch-project">
+      <header class="arch-head">
+        <div>
+          <p class="arch-code">DA · ETERNITY — 02</p>
+          <h4>The Gilded Room.</h4>
+          <p class="arch-meta">Grand salon · concept · gilt plaster</p>
+          <p class="arch-body">Sunlight crossing gilt boiserie, sage velvet holding its ground, tulips standing in for the garden. <em>Every ornament earned its place a century ago</em> and has been earning it every morning since.</p>
+        </div>
+        <div class="arch-controls">
+          <button class="icon-btn" data-strip-prev="gilded-room" aria-label="Previous frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="icon-btn" data-strip-next="gilded-room" aria-label="Next frame"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </header>
+      <div class="strip" data-strip="gilded-room">
+        <div class="strip-slide tall"><img src="img/gilded-room-0-sketch.jpg" alt="The Gilded Room — sketch to built, ornate frame, velvet sofa, Persian rug, parquet" loading="lazy"/><span class="idx">01 / 04</span><span class="cap"><span>Sketch → built</span><em>the argument</em></span></div>
+        <div class="strip-slide"><img src="img/gilded-room-1.jpg" alt="The Gilded Room — the salon at ten a.m." loading="lazy"/><span class="idx">02 / 04</span><span class="cap"><span>The salon at ten a.m.</span><em>morning</em></span></div>
+        <div class="strip-slide"><img src="img/gilded-room-2.jpg" alt="The Gilded Room — gold leaf detail" loading="lazy"/><span class="idx">03 / 04</span><span class="cap"><span>Gold leaf, detail</span><em>boiserie</em></span></div>
+        <div class="strip-slide"><img src="img/gilded-room-3.jpg" alt="The Gilded Room — sage velvet and tulips" loading="lazy"/><span class="idx">04 / 04</span><span class="cap"><span>Sage velvet, tulips</span><em>still-life</em></span></div>
+      </div>
+    </article>
+
+    <p class="arch-outro">See the full studio at <a href="https://ankida.studio" target="_blank" rel="noopener">ankida.studio</a> · follow the work at <a href="https://instagram.com/rawan.amide" target="_blank" rel="noopener">@rawan.amide</a></p>
+  </section>
+
+  <footer class="site-footer" id="contact">
+    <div class="wrap footer-top">
+      <div class="hairline"></div>
+      <p class="path">... /contacts ...</p>
+      <h2 class="footer-invite">
+        Let&rsquo;s build something. <em>Any channel &mdash; whichever fits.</em>
+      </h2>
+
+      <ul class="contact-lines">
+        <li>
+          <a class="c-line" href="mailto:rawan.amide9@gmail.com">
+            <span class="c-label">email</span>
+            <span class="c-rule" aria-hidden="true"></span>
+            <span class="c-value">rawan.amide9@gmail.com</span>
+            <span class="c-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="c-line" href="tel:+9647508109598">
+            <span class="c-label">phone</span>
+            <span class="c-rule" aria-hidden="true"></span>
+            <span class="c-value">+964 750 810 9598</span>
+            <span class="c-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="c-line" href="https://www.linkedin.com/in/rawan-ibrahim-2a0a31244/" target="_blank" rel="noopener">
+            <span class="c-label">linkedin</span>
+            <span class="c-rule" aria-hidden="true"></span>
+            <span class="c-value">/in/rawan-ibrahim</span>
+            <span class="c-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="c-line" href="https://instagram.com/rawan.amide" target="_blank" rel="noopener">
+            <span class="c-label">instagram</span>
+            <span class="c-rule" aria-hidden="true"></span>
+            <span class="c-value">@rawan.amide</span>
+            <span class="c-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="c-line" href="https://ankida-studio.vercel.app/" target="_blank" rel="noopener">
+            <span class="c-label">studio</span>
+            <span class="c-rule" aria-hidden="true"></span>
+            <span class="c-value">ankida-studio.vercel.app</span>
+            <span class="c-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="mega-mark" aria-hidden="true">
+      <span class="mm-serif">Rawan</span><span class="mm-mono">HASSAN</span>
+    </div>
+
+    <div class="wrap footer-credits">
+      <span>architect &middot; humanitarian &middot; product</span>
+      <span>Duhok, Kurdistan</span>
+      <span>set in <em>Merriweather</em> &amp; JetBrains Mono</span>
+      <span>&copy; 2026 &mdash; built by Rawan</span>
+    </div>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

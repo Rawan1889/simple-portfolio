@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRATA — Excavate The Page</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;overflow:hidden;background:#0b0805;
+    font-family:Georgia,'Times New Roman',serif;cursor:none;}
+  .layer{position:fixed;inset:0;}
+  /* buried content */
+  #content{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;color:#e9dcc3;padding:0 8vw;
+    background:radial-gradient(ellipse at 50% 45%, #221a10 0%, #0b0805 75%);}
+  #content .era{font-size:11px;letter-spacing:.5em;text-transform:uppercase;color:#a8895a;margin-bottom:3vh;}
+  #content h1{font-size:clamp(3rem,9vw,8.5rem);font-weight:400;letter-spacing:.04em;line-height:.95;
+    text-shadow:0 0 60px rgba(232,190,110,.25);}
+  #content h1 em{font-style:italic;color:#e8be6e;}
+  #content p{margin-top:4vh;max-width:34em;font-size:clamp(.95rem,1.4vw,1.2rem);
+    line-height:1.9;color:#bfae90;}
+  #content .rule{width:64px;height:1px;background:#a8895a;margin-top:4vh;opacity:.6;}
+  canvas{display:block;position:fixed;inset:0;}
+  #sediment{z-index:2;}
+  #dustfx{z-index:3;pointer-events:none;}
+  .hud{position:fixed;z-index:6;color:#cdb896;font-size:10px;letter-spacing:.4em;
+    text-transform:uppercase;pointer-events:none;font-family:Helvetica,Arial,sans-serif;}
+  .hud.tl{top:26px;left:30px;} .hud.tr{top:26px;right:30px;text-align:right;}
+  .hud.bl{bottom:26px;left:30px;} .hud.br{bottom:26px;right:30px;text-align:right;}
+  .hud b{color:#f0e2c4;font-weight:600;}
+  #meter{position:fixed;z-index:6;left:50%;bottom:26px;transform:translateX(-50%);
+    width:180px;height:2px;background:rgba(240,226,196,.15);pointer-events:none;}
+  #meter i{display:block;height:100%;width:0%;background:#e8be6e;transition:width .3s ease;}
+  /* brush cursor */
+  #brush{position:fixed;z-index:7;width:70px;height:70px;border:1px solid rgba(240,226,196,.55);
+    border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
+    transition:width .25s,height .25s;mix-blend-mode:screen;}
+  #brush::after{content:'';position:absolute;inset:30px;border-radius:50%;
+    background:rgba(240,226,196,.35);}
+  .done-note{position:fixed;z-index:6;left:50%;top:8%;transform:translateX(-50%);
+    color:#e8be6e;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.45em;
+    text-transform:uppercase;opacity:0;transition:opacity 1.5s ease;pointer-events:none;}
+  .done-note.show{opacity:.9;}
+</style>
+</head>
+<body>
+<div class="layer" id="content">
+  <div class="era" id="era">stratum I — the surface</div>
+  <h1 id="head">WHAT YOU SEEK<br><em>IS BENEATH</em></h1>
+  <p id="body">Nothing on this page was given to you. Every word was buried on purpose,
+  and your hand is the only instrument. Sweep slowly. The site remembers where you have been.</p>
+  <div class="rule"></div>
+</div>
+<canvas id="sediment"></canvas>
+<canvas id="dustfx"></canvas>
+<div id="brush"></div>
+<div class="hud tl"><b>STRATA</b><br>an excavation</div>
+<div class="hud tr">depth // <b id="dep">01</b> / 03</div>
+<div class="hud bl">your cursor is<br>a <b>brush</b> — sweep</div>
+<div class="hud br">hold click to<br><b>dig harder</b></div>
+<div id="meter"><i></i></div>
+<div class="done-note" id="note">stratum cleared — descending</div>
+
+<script>
+const sed = document.getElementById('sediment');
+const fx  = document.getElementById('dustfx');
+const sctx = sed.getContext('2d');
+const fctx = fx.getContext('2d');
+let W,H;
+
+const STRATA = [
+  { era:'stratum I — the surface', head:'WHAT YOU SEEK<br><em>IS BENEATH</em>',
+    body:'Nothing on this page was given to you. Every word was buried on purpose, and your hand is the only instrument. Sweep slowly. The site remembers where you have been.',
+    base:[74,58,38], grain:[122,98,62], accent:[158,128,84] },
+  { era:'stratum II — the sediment of forgetting', head:'EVERY INTERFACE<br><em>IS A TOMB</em>',
+    body:'Beneath every clean screen lie the layers that were flattened to make it: sketches, dead ends, first drafts. This layer keeps them. Brush gently — some things break in daylight.',
+    base:[52,44,46], grain:[96,78,80], accent:[134,104,110] },
+  { era:'stratum III — bedrock', head:'YOU ARE THE<br><em>ARCHAEOLOGIST</em>',
+    body:'There is no deeper layer. Whatever you uncovered here, you uncovered by paying attention — which is the only currency this place accepts. Leave the brush. Remember the dust.',
+    base:[26,30,40], grain:[58,66,88], accent:[96,110,148] },
+];
+let level = 0, cleared = 0, transitioning = false;
+
+const brush = document.getElementById('brush');
+const mouse = {x:-999,y:-999,px:-999,py:-999,down:false};
+
+function paintSediment(){
+  const s = STRATA[level];
+  const [br,bg,bb] = s.base;
+  sctx.globalCompositeOperation='source-over';
+  sctx.fillStyle = `rgb(${br},${bg},${bb})`;
+  sctx.fillRect(0,0,W,H);
+  // granular noise
+  const img = sctx.getImageData(0,0,W,H);
+  const d = img.data;
+  const [gr,gg,gb] = s.grain;
+  for(let i=0;i<d.length;i+=4){
+    const n = Math.random();
+    if(n>0.5){
+      const k = (n-0.5)*2;
+      d[i]   = br + (gr-br)*k;
+      d[i+1] = bg + (gg-bg)*k;
+      d[i+2] = bb + (gb-bb)*k;
+    }
+  }
+  sctx.putImageData(img,0,0);
+  // strata banding + cracks
+  sctx.globalAlpha = 0.12;
+  for(let y=0;y<H;y+=Math.random()*60+30){
+    sctx.fillStyle = Math.random()>0.5 ? '#000' : `rgb(${s.accent.join(',')})`;
+    sctx.fillRect(0,y,W,Math.random()*8+1);
+  }
+  sctx.globalAlpha = 0.18;
+  sctx.strokeStyle = '#000';
+  for(let i=0;i<14;i++){
+    sctx.beginPath();
+    let x=Math.random()*W, y=Math.random()*H;
+    sctx.moveTo(x,y);
+    for(let j=0;j<6;j++){ x+=(Math.random()-0.5)*160; y+=(Math.random()-0.5)*160; sctx.lineTo(x,y); }
+    sctx.stroke();
+  }
+  sctx.globalAlpha = 1;
+}
+
+function setContent(){
+  const s = STRATA[level];
+  document.getElementById('era').textContent = s.era;
+  document.getElementById('head').innerHTML = s.head;
+  document.getElementById('body').textContent = s.body;
+  document.getElementById('dep').textContent = String(level+1).padStart(2,'0');
+}
+
+function resize(){
+  W=innerWidth; H=innerHeight;
+  if(!W || !H) return;
+  sed.width=W; sed.height=H; fx.width=W; fx.height=H;
+  sed.style.width=W+'px'; sed.style.height=H+'px';
+  fx.style.width=W+'px'; fx.style.height=H+'px';
+  paintSediment();
+}
+resize();
+addEventListener('resize',resize);
+
+// dust motes
+const motes=[];
+function spawnDust(x,y,power){
+  const s = STRATA[level];
+  for(let i=0;i<power;i++){
+    motes.push({x:x+(Math.random()-0.5)*40, y:y+(Math.random()-0.5)*40,
+      vx:(Math.random()-0.5)*2.2, vy:-Math.random()*1.8-0.4,
+      life:1, c:s.accent, r:Math.random()*2.2+0.6});
+  }
+}
+
+function erodeAt(x,y){
+  const R = mouse.down ? 64 : 40;
+  const speed = Math.hypot(mouse.x-mouse.px, mouse.y-mouse.py);
+  const strength = Math.min(0.5, 0.08 + speed*0.012) * (mouse.down?1.8:1);
+  sctx.globalCompositeOperation='destination-out';
+  const g = sctx.createRadialGradient(x,y,0,x,y,R);
+  g.addColorStop(0,`rgba(0,0,0,${strength})`);
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  sctx.fillStyle=g;
+  sctx.beginPath(); sctx.arc(x,y,R,0,7); sctx.fill();
+  sctx.globalCompositeOperation='source-over';
+  if(speed>2) spawnDust(x,y,Math.min(8,2+speed*0.3));
+}
+
+addEventListener('pointermove',e=>{
+  mouse.px=mouse.x; mouse.py=mouse.y;
+  mouse.x=e.clientX; mouse.y=e.clientY;
+  brush.style.left=mouse.x+'px'; brush.style.top=mouse.y+'px';
+  if(!transitioning){
+    // interpolate along movement so fast sweeps stay continuous
+    const steps = Math.max(1, Math.ceil(Math.hypot(mouse.x-mouse.px,mouse.y-mouse.py)/12));
+    for(let i=0;i<=steps;i++){
+      erodeAt(mouse.px+(mouse.x-mouse.px)*i/steps, mouse.py+(mouse.y-mouse.py)*i/steps);
+    }
+  }
+});
+addEventListener('pointerdown',()=>{mouse.down=true; brush.style.width='110px'; brush.style.height='110px';});
+addEventListener('pointerup',()=>{mouse.down=false; brush.style.width='70px'; brush.style.height='70px';});
+
+// progress check
+function checkProgress(){
+  if(transitioning || !W || !H) return;
+  const step = 14;
+  const img = sctx.getImageData(0,0,W,H).data;
+  let clear=0, total=0;
+  for(let y=0;y<H;y+=step){
+    for(let x=0;x<W;x+=step){
+      total++;
+      if(img[(y*W+x)*4+3] < 90) clear++;
+    }
+  }
+  cleared = clear/total;
+  document.querySelector('#meter i').style.width = Math.min(100,cleared*160)+'%';
+  if(cleared > 0.62 && level < STRATA.length-1){
+    transitioning = true;
+    document.getElementById('note').classList.add('show');
+    // collapse remaining sediment into dust
+    let fade = setInterval(()=>{
+      sctx.globalCompositeOperation='destination-out';
+      sctx.fillStyle='rgba(0,0,0,0.12)';
+      sctx.fillRect(0,0,W,H);
+      sctx.globalCompositeOperation='source-over';
+      spawnDust(Math.random()*W, Math.random()*H, 4);
+    },40);
+    setTimeout(()=>{
+      clearInterval(fade);
+      level++;
+      setContent();
+      paintSediment();
+      document.getElementById('note').classList.remove('show');
+      transitioning=false;
+    }, 2600);
+  } else if (cleared > 0.62 && level === STRATA.length-1){
+    document.getElementById('note').textContent = 'excavation complete';
+    document.getElementById('note').classList.add('show');
+  }
+}
+setInterval(checkProgress, 900);
+
+// dust render loop
+function loop(){
+  if(sed.width !== innerWidth || sed.height !== innerHeight) resize();
+  fctx.clearRect(0,0,W,H);
+  for(let i=motes.length-1;i>=0;i--){
+    const m=motes[i];
+    m.x+=m.vx; m.y+=m.vy; m.vy+=0.02; m.life-=0.012;
+    if(m.life<=0){ motes.splice(i,1); continue; }
+    fctx.fillStyle=`rgba(${m.c[0]+60},${m.c[1]+50},${m.c[2]+40},${m.life*0.7})`;
+    fctx.beginPath(); fctx.arc(m.x,m.y,m.r,0,7); fctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

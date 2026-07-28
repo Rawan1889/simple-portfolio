@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sirvio — Service, mastered.</title>
+<meta name="description" content="Friday night rush, played backwards. A scroll-driven story of chaos becoming order. Sirvio — the POS for restaurants and markets." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --obsidian:#0A0908;
+    --obsidian-2:#12100E;
+    --amber:#C8A84B;
+    --amber-bright:#E8C86A;
+    --amber-glow:rgba(200,168,75,.45);
+    --cream:#F5F0E8;
+    --muted:rgba(245,240,232,.5);
+    --glass:rgba(245,240,232,.04);
+    --glass-border:rgba(245,240,232,.09);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  ::selection{background:var(--amber);color:var(--obsidian)}
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:#0c0b0a}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),#6e5c26);border-radius:6px}
+  body{
+    background:var(--obsidian);
+    color:var(--cream);
+    font-family:'DM Sans',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{font-family:'Cormorant Garamond',serif}
+  .mono{font-family:'DM Mono',monospace}
+
+  /* ---------- loader ---------- */
+  #loader{position:fixed;inset:0;z-index:100;background:var(--obsidian);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    transition:opacity .6s ease,visibility .6s}
+  #loader.done{opacity:0;visibility:hidden}
+  #loader .wm{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:.34em;font-size:26px;color:var(--cream)}
+  #loader .wm i{font-style:normal;color:var(--amber)}
+  #loader .bar{width:180px;height:2px;background:rgba(245,240,232,.08);overflow:hidden}
+  #loader .bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .25s ease}
+
+  /* ---------- fixed chrome ---------- */
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:90;
+    background:linear-gradient(90deg,var(--amber),var(--amber-bright));box-shadow:0 0 12px var(--amber-glow)}
+  nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;
+    display:flex;align-items:center;gap:30px;padding:12px 26px;border-radius:100px;
+    background:rgba(10,9,8,.55);border:1px solid var(--glass-border);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  nav .logo{font-weight:700;letter-spacing:.3em;font-size:15px;color:var(--cream);text-decoration:none}
+  nav .logo i{font-style:normal;color:var(--amber)}
+  nav a.link{color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:color .25s}
+  nav a.link:hover{color:var(--cream)}
+  @media (max-width:700px){nav{gap:0;padding:12px 28px}nav a.link{display:none}}
+
+  .orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}
+  .orb.a{width:42vw;height:42vw;left:-14vw;top:-8vw;background:rgba(200,168,75,.09)}
+  .orb.b{width:36vw;height:36vw;right:-12vw;top:64vh;background:rgba(200,168,75,.06)}
+
+  main{position:relative;z-index:1}
+
+  /* ---------- hero ---------- */
+  #hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;position:relative}
+  #hero .time{font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--amber);margin-bottom:30px}
+  #hero h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(46px,8.5vw,110px);line-height:1.02;max-width:14ch}
+  #hero h1 em{font-style:italic;color:var(--amber)}
+  #hero p{max-width:480px;color:var(--muted);font-size:16px;line-height:1.75;margin-top:32px}
+  #hero .hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font-size:10px;letter-spacing:.3em;text-transform:uppercase}
+  #hero .hint .mouse{width:22px;height:36px;border:1.5px solid var(--muted);border-radius:12px;position:relative}
+  #hero .hint .mouse::after{content:'';position:absolute;top:6px;left:50%;width:3px;height:7px;margin-left:-1.5px;border-radius:3px;background:var(--amber);animation:wheel 1.6s ease-in-out infinite}
+  @keyframes wheel{0%,100%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}}
+
+  /* ---------- rush scene ---------- */
+  #scene{height:640vh;position:relative}
+  #scene .stage{position:sticky;top:0;height:100svh;overflow:hidden}
+  #rushCanvas{position:absolute;inset:0;width:100%;height:100%}
+  #sweep{position:absolute;top:0;bottom:0;width:2px;left:-2%;background:linear-gradient(180deg,transparent,var(--amber-bright),transparent);
+    box-shadow:0 0 40px 6px var(--amber-glow);opacity:0;pointer-events:none}
+
+  /* HUD */
+  #hud{position:absolute;left:50%;bottom:6svh;transform:translateX(-50%);width:min(340px,76vw);text-align:center}
+  #hud .label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  #hud #hud-val{color:var(--cream)}
+  #hud .gauge{height:3px;background:rgba(245,240,232,.09);overflow:hidden}
+  #hud .gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a2f22,var(--amber));box-shadow:0 0 14px var(--amber-glow)}
+
+  /* annotation notes */
+  .note{position:absolute;max-width:260px;padding:18px 20px;border-radius:4px;
+    background:rgba(14,12,10,.78);border:1px solid var(--glass-border);border-left:2px solid var(--amber);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    opacity:0;transform:translateY(24px);will-change:opacity,transform}
+  .note .n{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--amber);margin-bottom:8px}
+  .note h4{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;line-height:1.1;margin-bottom:6px}
+  .note p{font-size:13px;line-height:1.6;color:var(--muted)}
+  #note1{left:7vw;top:20svh}
+  #note2{right:7vw;top:28svh}
+  #note3{left:9vw;bottom:26svh}
+  @media (max-width:700px){
+    .note{max-width:none;left:5vw!important;right:5vw!important;top:auto!important;bottom:13svh!important;padding:12px 16px;display:flex;align-items:baseline;gap:12px}
+    .note h4{font-size:17px;margin:0}
+    .note p{display:none}
+    .note .n{margin:0;white-space:nowrap}
+  }
+
+  /* ---------- mini dashboard (finale target) ---------- */
+  #dash{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+    width:min(760px,88vw);aspect-ratio:16/9.4;border-radius:10px;
+    background:rgba(16,14,12,.92);border:1px solid rgba(200,168,75,.25);
+    box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 80px rgba(200,168,75,.12);
+    display:grid;grid-template-columns:64px 1fr;overflow:hidden;
+    opacity:0;will-change:opacity,transform}
+  #dash .side{border-right:1px solid var(--glass-border);display:flex;flex-direction:column;align-items:center;padding-top:14px;gap:12px}
+  #dash .side .s-logo{width:26px;height:26px;border-radius:7px;background:var(--amber);display:flex;align-items:center;justify-content:center;
+    color:var(--obsidian);font-weight:700;font-size:14px}
+  #dash .side .s-dot{width:20px;height:20px;border-radius:6px;background:var(--glass);border:1px solid var(--glass-border)}
+  #dash .main{padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  #dash .row-top{display:flex;justify-content:space-between;align-items:baseline}
+  #dash .row-top .t{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  #dash .row-top .live{font-family:'DM Mono',monospace;font-size:10px;color:var(--amber)}
+  #dash .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  #dash .kcard{background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;padding:12px 14px}
+  #dash .kcard b{font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(15px,2.4vw,22px);color:var(--cream);display:block}
+  #dash .kcard span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:block;margin-top:5px}
+  #dash .kcard.hot b{color:var(--amber-bright)}
+  #dash .tickets{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0}
+  #dash .tk{display:flex;align-items:center;gap:12px;background:var(--glass);border:1px solid var(--glass-border);border-radius:5px;padding:8px 12px;font-size:11.5px}
+  #dash .tk .id{font-family:'DM Mono',monospace;color:var(--amber);white-space:nowrap}
+  #dash .tk .what{color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dash .tk .st{margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+  #dash .tk.done .st{color:#7FB069}
+  @media (max-width:700px){
+    #dash{grid-template-columns:1fr;aspect-ratio:auto;height:54svh}
+    #dash .side{display:none}
+    #dash .tk .what{font-size:10.5px}
+  }
+
+  /* finale tagline */
+  #finale{position:absolute;left:50%;bottom:7svh;transform:translateX(-50%);text-align:center;opacity:0;width:100%;padding:0 20px;will-change:opacity,transform}
+  #finale .serif{font-size:clamp(30px,4.6vw,52px);font-style:italic;color:var(--cream)}
+  #finale .serif i{font-style:italic;color:var(--amber)}
+
+  /* ---------- stats ---------- */
+  section.stats{padding:16vh 6vw 10vh}
+  .stats .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1150px;margin:0 auto}
+  @media (max-width:900px){.stats .grid{grid-template-columns:repeat(2,1fr)}}
+  .stat{padding:34px 26px;background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;text-align:center}
+  .stat b{font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(30px,4vw,46px);color:var(--cream);display:block;font-variant-numeric:tabular-nums}
+  .stat b.lit{color:var(--amber-bright);text-shadow:0 0 30px var(--amber-glow)}
+  .stat span{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);display:block;margin-top:12px}
+
+  /* ---------- ribbon ---------- */
+  .ribbon{background:var(--amber);transform:rotate(-1.6deg) scale(1.05);padding:16px 0;overflow:hidden;margin:8vh 0;box-shadow:0 20px 80px rgba(200,168,75,.25)}
+  .ribbon .track{display:flex;white-space:nowrap;animation:marq 26s linear infinite;width:max-content}
+  .ribbon span{font-weight:700;letter-spacing:.18em;font-size:clamp(14px,1.9vw,20px);color:var(--obsidian);padding-right:44px;text-transform:uppercase}
+  .ribbon span i{font-style:normal;opacity:.45}
+  @keyframes marq{to{transform:translateX(-50%)}}
+
+  /* ---------- features ---------- */
+  section.features{padding:14vh 6vw;max-width:1150px;margin:0 auto}
+  .features h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(40px,6.6vw,80px);line-height:1.02;margin-bottom:16px}
+  .features h2 em{font-style:italic;color:var(--amber)}
+  .features .sub{color:var(--muted);max-width:470px;line-height:1.75;margin-bottom:8vh}
+  .features .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media (max-width:900px){.features .cards{grid-template-columns:1fr}}
+  .card{padding:38px 30px;background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;transition:transform .4s ease,border-color .4s ease}
+  .card:hover{transform:translateY(-6px);border-color:rgba(200,168,75,.5)}
+  .card .ic{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--amber);display:block;margin-bottom:24px}
+  .card h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:26px;margin-bottom:12px}
+  .card p{color:var(--muted);font-size:14.5px;line-height:1.75}
+
+  /* ---------- CTA ---------- */
+  section.cta{padding:18vh 6vw;text-align:center}
+  .cta h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-style:italic;font-size:clamp(44px,7.5vw,96px);color:var(--cream);margin-bottom:30px}
+  .cta h2 span{color:var(--amber)}
+  .cta p{color:var(--muted);max-width:440px;margin:0 auto 44px;line-height:1.75}
+  .btn{display:inline-block;padding:18px 48px;border-radius:100px;text-decoration:none;
+    font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:13px;
+    background:var(--amber);color:var(--obsidian);box-shadow:0 0 50px var(--amber-glow);
+    transition:transform .3s ease,box-shadow .3s ease}
+  .btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 90px var(--amber-glow)}
+
+  footer{padding:60px 6vw 46px;border-top:1px solid var(--glass-border);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  footer .wm{font-weight:700;letter-spacing:.3em;font-size:16px}
+  footer .wm i{font-style:normal;color:var(--amber)}
+  footer p{font-size:12px;color:var(--muted);line-height:1.7;max-width:520px}
+
+  @media (prefers-reduced-motion:reduce){
+    .ribbon .track{animation:none}
+    #hero .hint .mouse::after{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="wm">SIRV<i>I</i>O</div><div class="bar"><i id="loadbar"></i></div></div>
+<div id="progress"></div>
+
+<nav>
+  <a class="logo" href="#hero">SIRV<i>I</i>O</a>
+  <a class="link" href="#scene">The Rush</a>
+  <a class="link" href="#numbers">Numbers</a>
+  <a class="link" href="#cta">Get Sirvio</a>
+</nav>
+
+<div class="orb a"></div><div class="orb b"></div>
+
+<main>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="time mono">Friday · 9:14 PM · Duhok</div>
+    <h1 class="serif">The rush is <em>coming.</em></h1>
+    <p>Thirty-eight orders. One kitchen. A cashier queue reaching the door. Every restaurant knows this night — scroll to live it, then watch Sirvio end it.</p>
+    <div class="hint"><div class="mouse"></div>scroll into the rush</div>
+  </section>
+
+  <!-- RUSH SCENE -->
+  <section id="scene">
+    <div class="stage">
+      <canvas id="rushCanvas"></canvas>
+      <div id="sweep"></div>
+
+      <div class="note" id="note1">
+        <div class="n">21:14 · FRI</div>
+        <h4>It starts quietly</h4>
+        <p>Twelve tickets on paper. The kitchen still keeps up. Still.</p>
+      </div>
+      <div class="note" id="note2">
+        <div class="n">21:26 · FRI</div>
+        <h4>Ticket #34 is gone</h4>
+        <p>Lost between the pass and the fryer. Table 9 is asking. Nobody knows.</p>
+      </div>
+      <div class="note" id="note3">
+        <div class="n">21:38 · FRI</div>
+        <h4>The queue hits the door</h4>
+        <p>Cash, card, "I paid already, wallah." This is where nights break.</p>
+      </div>
+
+      <!-- the dashboard the chaos assembles into -->
+      <div id="dash" aria-hidden="true">
+        <div class="side">
+          <div class="s-logo">S</div>
+          <div class="s-dot"></div><div class="s-dot"></div><div class="s-dot"></div><div class="s-dot"></div>
+        </div>
+        <div class="main">
+          <div class="row-top"><span class="t">Tonight — Live</span><span class="live">● 21:52:07</span></div>
+          <div class="cards">
+            <div class="kcard hot"><b>2:47</b><span>avg ticket time</span></div>
+            <div class="kcard"><b>38 / 38</b><span>orders served</span></div>
+            <div class="kcard"><b>1.84M</b><span>IQD tonight</span></div>
+          </div>
+          <div class="tickets">
+            <div class="tk done"><span class="id">#34</span><span class="what">2× Shawarma platter · T9</span><span class="st">SERVED 2:31</span></div>
+            <div class="tk done"><span class="id">#35</span><span class="what">Family mixed grill · T4</span><span class="st">SERVED 3:05</span></div>
+            <div class="tk done"><span class="id">#36</span><span class="what">QR order · Delivery</span><span class="st">SERVED 2:12</span></div>
+            <div class="tk"><span class="id">#37</span><span class="what">Market — 14 items · Scale ×2</span><span class="st">PAYING · FIB</span></div>
+            <div class="tk"><span class="id">#38</span><span class="what">QR table order · T2</span><span class="st">ON KDS · 0:41</span></div>
+            <div class="tk"><span class="id">#39</span><span class="what">2× Karak &amp; kunafa · Takeaway</span><span class="st">QUEUED</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud">
+        <div class="label"><span id="hud-key">Orders piling up</span><span id="hud-val" class="mono">0</span></div>
+        <div class="gauge"><i id="gauge"></i></div>
+      </div>
+
+      <div id="finale">
+        <div class="serif">Service, <i>mastered.</i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats" id="numbers">
+    <div class="grid">
+      <div class="stat"><b data-count="167" data-fmt="s">0</b><span>avg ticket time</span></div>
+      <div class="stat"><b data-count="0">0</b><span>lost tickets, ever</span></div>
+      <div class="stat"><b data-count="9">0</b><span>modules, one system</span></div>
+      <div class="stat"><b data-count="2">0</b><span>businesses — restaurant &amp; market</span></div>
+    </div>
+  </section>
+
+  <!-- RIBBON -->
+  <div class="ribbon"><div class="track" id="ribbonTrack"></div></div>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <h2>The rush doesn't <em>break you</em> anymore.</h2>
+    <p class="sub">Sirvio is one system under every part of the night — the counter, the kitchen, the tables, the shelves. Built in Kurdistan, for how MENA actually works.</p>
+    <div class="cards">
+      <div class="card">
+        <span class="ic">01 / COUNTER</span>
+        <h3>POS that keeps pace</h3>
+        <p>Cash, card, FIB, FastPay — split, merged, or "I paid already." Every ticket accounted for, every drawer balanced at close.</p>
+      </div>
+      <div class="card">
+        <span class="ic">02 / KITCHEN</span>
+        <h3>KDS instead of paper</h3>
+        <p>Tickets can't fall behind the fryer when there is no paper. The kitchen sees every order the second it's placed — QR, counter, or delivery.</p>
+      </div>
+      <div class="card">
+        <span class="ic">03 / BOTH WORLDS</span>
+        <h3>Restaurant &amp; market</h3>
+        <p>Tables and shawarma on one side, barcodes and scale items on the other. One dashboard runs both — nobody else in the region does this.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <h2>Friday nights, <span>calm.</span></h2>
+    <p>See your own restaurant inside Sirvio. A live demo takes fifteen minutes — the rush will never look the same.</p>
+    <a class="btn" href="#hero">Book a demo</a>
+  </section>
+
+  <footer>
+    <div class="wm">SIRV<i>I</i>O</div>
+    <p>Sirvio — cloud POS for restaurants &amp; markets. Service, mastered.<br/>Cinematic scroll experience crafted by <b style="color:var(--cream)">ANKIDA Studio</b> — Duhok, Kurdistan.</p>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = matchMedia('(max-width: 700px)').matches;
+
+  /* seeded random — deterministic scrub */
+  let seed = 4242;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  /* loader */
+  const loadbar = document.getElementById('loadbar');
+  const loader = document.getElementById('loader');
+  let lp = 0;
+  const li = setInterval(()=>{
+    lp = Math.min(100, lp + 14 + Math.random()*18);
+    loadbar.style.width = lp + '%';
+    if (lp >= 100){ clearInterval(li); setTimeout(()=>loader.classList.add('done'), 250); }
+  }, 90);
+
+  /* ribbon */
+  const seg = '<span>Service, mastered <i>·</i> POS <i>·</i> KDS <i>·</i> QR menus <i>·</i> Inventory <i>·</i> Sirvio <i>·</i> </span>';
+  document.getElementById('ribbonTrack').innerHTML = seg.repeat(6);
+
+  const progress = document.getElementById('progress');
+
+  /* ==========================================================
+     THE RUSH — pure function of scroll p
+     phases: 0–.36 chaos builds · .36–.44 amber sweep ·
+             .40–.86 particles assemble into dashboard ·
+             .86–1 real dashboard + tagline
+     ========================================================== */
+  const scene  = document.getElementById('scene');
+  const canvas = document.getElementById('rushCanvas');
+  const ctx    = canvas.getContext('2d');
+  const sweep  = document.getElementById('sweep');
+  const dash   = document.getElementById('dash');
+  const hud    = document.getElementById('hud');
+  const hudKey = document.getElementById('hud-key');
+  const hudVal = document.getElementById('hud-val');
+  const gauge  = document.getElementById('gauge');
+  const finale = document.getElementById('finale');
+  const notes  = [document.getElementById('note1'), document.getElementById('note2'), document.getElementById('note3')];
+
+  const P_SWEEP = 0.38;         // sweep line crosses .34–.46
+  const P_ORDER_END = 0.86;     // all particles filed
+  const NOTE_WINDOWS = [[0.04,0.14],[0.14,0.24],[0.24,0.345]];
+
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const N = isMobile ? 260 : 620;          // papers + order dots
+  const PAPER_RATIO = 0.55;                // share drawn as paper tickets
+  let parts = [];
+
+  function easeInOut(t){ return t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
+  function clamp01(t){ return Math.max(0, Math.min(1, t)); }
+
+  /* targets: trace the dashboard blocks as dotted wireframe outlines */
+  function dashTargets(){
+    const pts = [];
+    const els = dash.querySelectorAll('.kcard, .tk, .side .s-logo, .side .s-dot, .row-top');
+    els.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 4) return;
+      const per = 2 * (r.width + r.height);
+      const nB = Math.max(10, Math.round(per / 8));
+      for (let i=0;i<nB;i++){
+        const d = rnd() * per;
+        let x, y;
+        if (d < r.width){ x = r.left + d; y = r.top; }
+        else if (d < r.width + r.height){ x = r.right; y = r.top + (d - r.width); }
+        else if (d < 2*r.width + r.height){ x = r.left + (d - r.width - r.height); y = r.bottom; }
+        else { x = r.left; y = r.top + (d - 2*r.width - r.height); }
+        pts.push([x, y]);
+      }
+      const nI = Math.round(nB * 0.2);
+      for (let i=0;i<nI;i++) pts.push([ r.left + rnd()*r.width, r.top + rnd()*r.height ]);
+    });
+    return pts;
+  }
+
+  function buildParticles(){
+    seed = 4242;
+    const w = innerWidth, h = innerHeight;
+    /* measure dashboard at full opacity/rest */
+    const dOp = dash.style.opacity, dTr = dash.style.transform;
+    dash.style.opacity = 0; dash.style.transform = 'translate(-50%,-50%)';
+    const targets = dashTargets();
+    dash.style.opacity = dOp; dash.style.transform = dTr;
+    if (!targets.length) return;
+
+    parts = [];
+    for (let i=0;i<N;i++){
+      const paper = rnd() < PAPER_RATIO;
+      const t = targets[Math.floor(rnd()*targets.length)];
+      parts.push({
+        cx: w * (0.08 + rnd()*0.84),          // chaos anchor
+        cy: h * (0.06 + rnd()*0.86),
+        rad: 30 + rnd()*130,                   // swirl radius
+        spd: (rnd()>.5?1:-1) * (2 + rnd()*5),  // swirl speed (radians over chaos phase)
+        ph: rnd()*6.283,
+        tx: t[0], ty: t[1],
+        paper,
+        pw: paper ? 10 + rnd()*22 : 0,
+        phh: paper ? 7 + rnd()*12 : 0,
+        r: paper ? 0 : 1.4 + rnd()*2.6,
+        rot: rnd()*6.283,
+        rotSpd: (rnd()-0.5)*9,
+        amber: rnd() < 0.3,
+        j: rnd()*0.28
+      });
+    }
+  }
+
+  function sizeCanvas(){
+    canvas.width  = innerWidth * DPR;
+    canvas.height = innerHeight * DPR;
+    canvas.style.width  = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+
+  let p = 0, drawnP = -1;
+
+  function windowFade(p, a, b, f){
+    if (p <= a || p >= b) return 0;
+    const u = (p - a) / (b - a);
+    return Math.min(u / f, 1, (1 - u) / f);
+  }
+
+  /* chaos position at progress p — swirling storm, intensity grows */
+  function chaosPos(q, s){
+    const intensity = 0.25 + 0.75 * clamp01(q / 0.36);
+    const a = s.ph + s.spd * q * 6;
+    return [
+      s.cx + Math.cos(a) * s.rad * intensity,
+      s.cy + Math.sin(a * 1.3) * s.rad * 0.7 * intensity + Math.sin(q*40 + s.ph)*6*intensity
+    ];
+  }
+
+  function render(){
+    if (Math.abs(p - drawnP) < 0.0004 && drawnP !== -1) return;
+    drawnP = p;
+    const w = innerWidth, h = innerHeight;
+    ctx.clearRect(0,0,w,h);
+
+    /* sweep line position: crosses screen .34 → .46 */
+    const sw = clamp01((p - 0.34) / 0.12);
+    const sweepX = -0.05*w + sw * 1.1 * w;
+    sweep.style.opacity = sw > 0 && sw < 1 ? 1 : 0;
+    sweep.style.left = (sweepX / w * 100) + '%';
+
+    /* particles */
+    if (parts.length){
+      for (const s of parts){
+        const [cx, cy] = chaosPos(Math.min(p, 0.36), s);
+        /* each particle files itself once the sweep passes it, with jitter */
+        const start = 0.36 + s.j * 0.10 + (s.cx / w) * 0.06;
+        const u = easeInOut(clamp01((p - start) / (P_ORDER_END - 0.06 - start)));
+        const x = cx + (s.tx - cx) * u;
+        const y = cy + (s.ty - cy) * u;
+
+        /* chaos alpha grows with p; ordered particles glow amber then fade for real UI */
+        let alpha = 0.5 + 0.5 * clamp01(p / 0.36);
+        if (u > 0){ alpha = 0.9; }
+        if (p > P_ORDER_END) alpha = Math.max(0, 0.9 - (p - P_ORDER_END) / 0.08);
+        if (alpha <= 0) continue;
+        ctx.globalAlpha = alpha;
+
+        const ordered = u > 0.55;
+        if (s.paper && !ordered){
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(s.rot + s.rotSpd * Math.min(p, 0.36) * (1 - u));
+          ctx.fillStyle = s.amber ? 'rgba(200,168,75,.85)' : 'rgba(245,240,232,.8)';
+          ctx.fillRect(-s.pw/2, -s.phh/2, s.pw, s.phh);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = ordered || s.amber ? 'rgba(200,168,75,.9)' : 'rgba(245,240,232,.75)';
+          ctx.beginPath(); ctx.arc(x, y, ordered ? 2.3 : (s.r || 2.4), 0, 6.283); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* HUD: chaos counts orders up · order phase counts filed tickets */
+    if (p < P_SWEEP){
+      const n = Math.round(clamp01(p / 0.36) * 38);
+      hudKey.textContent = 'Orders piling up';
+      hudVal.textContent = n + ' waiting';
+      gauge.style.width = (clamp01(p / 0.36) * 100) + '%';
+      hud.style.opacity = 1;
+    } else if (p < P_ORDER_END){
+      const n = Math.round(clamp01((p - P_SWEEP) / (P_ORDER_END - P_SWEEP)) * 38);
+      hudKey.textContent = 'Sirvio filing the night';
+      hudVal.textContent = n + ' / 38 served';
+      gauge.style.width = (clamp01((p - P_SWEEP) / (P_ORDER_END - P_SWEEP)) * 100) + '%';
+      hud.style.opacity = 1;
+    } else {
+      hud.style.opacity = Math.max(0, 1 - (p - P_ORDER_END) / 0.05);
+    }
+
+    /* notes */
+    notes.forEach((el, i) => {
+      const [a, b] = NOTE_WINDOWS[i];
+      const o = windowFade(p, a, b, 0.25);
+      el.style.opacity = o;
+      el.style.transform = 'translateY(' + ((1 - o) * 24).toFixed(1) + 'px)';
+    });
+
+    /* real dashboard fades in over its particle ghost */
+    const dOp = clamp01((p - (P_ORDER_END - 0.03)) / 0.07);
+    dash.style.opacity = dOp;
+    dash.style.transform = 'translate(-50%,-50%) scale(' + (0.985 + 0.015 * dOp).toFixed(4) + ')';
+
+    /* tagline */
+    const fo = clamp01((p - 0.90) / 0.07);
+    finale.style.opacity = fo;
+    finale.style.transform = 'translateX(-50%) translateY(' + ((1 - fo) * 22).toFixed(1) + 'px)';
+  }
+
+  /* scroll driver */
+  let ticking = false;
+  function onScroll(){
+    if (window.__lockP) return;
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      if (window.__lockP) return;
+      const doc = document.documentElement;
+      progress.style.width = (scrollY / (doc.scrollHeight - innerHeight) * 100) + '%';
+      const r = scene.getBoundingClientRect();
+      p = clamp01(-r.top / (r.height - innerHeight));
+      render();
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  window.__setP = v => { window.__lockP = true; p = clamp01(v); drawnP = -1; render(); };
+
+  function rebuild(){
+    sizeCanvas();
+    buildParticles();
+    drawnP = -1;
+    render();
+  }
+  addEventListener('resize', rebuild);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
+  setTimeout(rebuild, 1200);
+  onScroll();
+
+  /* stat count-ups — data-fmt="s" renders 167 -> 2:47 */
+  const stats = [...document.querySelectorAll('.stat b')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || e.target.dataset.done) return;
+    e.target.dataset.done = 1;
+    const target = parseFloat(e.target.dataset.count);
+    const asTime = e.target.dataset.fmt === 's';
+    const delay = stats.indexOf(e.target) * 180;
+    const t0 = performance.now() + delay;
+    e.target.classList.add('lit');
+    (function tick(now){
+      const u = clamp01((now - t0) / 1400);
+      const v = Math.round(target * (1 - Math.pow(2, -10 * u)));
+      const val = u >= 1 ? target : v;
+      e.target.textContent = asTime
+        ? Math.floor(val/60) + ':' + String(val%60).padStart(2,'0')
+        : val.toLocaleString('en-US');
+      if (u < 1) requestAnimationFrame(tick);
+      else setTimeout(()=>e.target.classList.remove('lit'), 600);
+    })(t0);
+  }), { threshold: 0.5 });
+  stats.forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>

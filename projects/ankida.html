@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ANKIDA — Architecture between sky, earth &amp; eternity</title>
+<meta name="description" content="A building drawn from the void. Scroll to watch it become eternal. ANKIDA Studio — Duhok, Kurdistan." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --void:#05050A;
+    --void-2:#0A0A12;
+    --chalk:#F0EDE6;
+    --node:#2EFFC8;
+    --node-glow:rgba(46,255,200,.4);
+    --amber:#C8A84B;
+    --amber-glow:rgba(200,168,75,.4);
+    --muted:rgba(240,237,230,.48);
+    --line:rgba(240,237,230,.1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  ::selection{background:var(--node);color:var(--void)}
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:#07070d}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--node),#0e5c49);border-radius:6px}
+  body{
+    background:var(--void);
+    color:var(--chalk);
+    font-family:'DM Sans',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{font-family:'Cormorant Garamond',serif}
+  .mono{font-family:'DM Mono',monospace}
+
+  /* ---------- loader ---------- */
+  #loader{position:fixed;inset:0;z-index:100;background:var(--void);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+    transition:opacity .6s ease,visibility .6s}
+  #loader.done{opacity:0;visibility:hidden}
+  #loader svg{width:54px;height:auto}
+  #loader .bar{width:160px;height:1px;background:rgba(240,237,230,.1);overflow:hidden}
+  #loader .bar i{display:block;height:100%;width:0;background:var(--node);transition:width .25s ease}
+
+  /* ---------- chrome ---------- */
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:90;
+    background:linear-gradient(90deg,var(--node),var(--amber));box-shadow:0 0 12px var(--node-glow)}
+  nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:80;
+    display:flex;align-items:center;gap:32px;padding:12px 26px;border-radius:100px;
+    background:rgba(5,5,10,.55);border:1px solid var(--line);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  nav .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  nav .logo svg{width:16px;height:auto}
+  nav .logo b{font-weight:500;letter-spacing:.38em;font-size:13px;color:var(--chalk)}
+  nav a.link{color:var(--muted);text-decoration:none;font-size:11px;letter-spacing:.16em;text-transform:uppercase;transition:color .25s}
+  nav a.link:hover{color:var(--chalk)}
+  @media (max-width:700px){nav{gap:0;padding:12px 26px}nav a.link{display:none}}
+
+  main{position:relative;z-index:1}
+
+  /* ---------- hero ---------- */
+  #hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;position:relative}
+  #hero .kicker{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.5em;color:var(--muted);margin-bottom:34px}
+  #hero .kicker b{color:var(--node);font-weight:400}
+  #hero .kicker em{color:var(--amber);font-style:normal}
+  #hero h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(44px,8vw,104px);line-height:1.05;max-width:16ch}
+  #hero h1 em{font-style:italic;color:var(--amber)}
+  #hero p{max-width:440px;color:var(--muted);font-size:15px;line-height:1.8;margin-top:34px}
+  #hero .hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted);font-size:10px;letter-spacing:.34em;text-transform:uppercase}
+  #hero .hint .stem{width:1px;height:44px;background:linear-gradient(180deg,transparent,var(--node));animation:stem 1.8s ease-in-out infinite}
+  @keyframes stem{0%,100%{opacity:.3}50%{opacity:1}}
+
+  /* ---------- drawing scene ---------- */
+  #scene{height:680vh;position:relative}
+  #scene .stage{position:sticky;top:0;height:100svh;overflow:hidden}
+  #bpCanvas{position:absolute;inset:0;width:100%;height:100%}
+
+  /* HUD */
+  #hud{position:absolute;left:50%;bottom:5svh;transform:translateX(-50%);width:min(340px,78vw)}
+  #hud .label{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  #hud #hud-val{color:var(--node)}
+  #hud .gauge{height:1px;background:rgba(240,237,230,.12);overflow:hidden}
+  #hud .gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--node),var(--amber))}
+
+  /* act notes */
+  .note{position:absolute;max-width:250px;padding:0 0 0 18px;border-left:1px solid var(--amber);
+    opacity:0;transform:translateY(22px);will-change:opacity,transform}
+  .note .n{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--node);margin-bottom:10px}
+  .note h4{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:26px;line-height:1.15;margin-bottom:8px}
+  .note h4 em{font-style:italic;color:var(--amber)}
+  .note p{font-size:12.5px;line-height:1.7;color:var(--muted)}
+  #note1{left:6vw;bottom:24svh}
+  #note2{left:6vw;top:20svh}
+  #note3{right:6vw;top:26svh;border-left:none;border-right:1px solid var(--amber);padding:0 18px 0 0;text-align:right}
+  @media (max-width:860px){
+    .note{max-width:none;left:6vw!important;right:6vw!important;top:auto!important;bottom:12svh!important;
+      border-left:1px solid var(--amber)!important;border-right:none!important;padding:0 0 0 14px!important;text-align:left!important;
+      display:flex;align-items:baseline;gap:12px;background:rgba(5,5,10,.6);backdrop-filter:blur(6px)}
+    .note h4{font-size:19px;margin:0}
+    .note p{display:none}
+    .note .n{margin:0;white-space:nowrap}
+  }
+
+  /* finale mark + wordmark */
+  #finale{position:absolute;left:50%;bottom:8svh;transform:translateX(-50%);text-align:center;opacity:0;width:100%;padding:0 20px;will-change:opacity,transform}
+  #finale .wm{font-weight:500;letter-spacing:.5em;font-size:clamp(20px,3vw,30px);color:var(--chalk);margin-bottom:12px}
+  #finale .tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(16px,2.2vw,22px);color:var(--muted)}
+  #finale .tag b{font-weight:400;color:var(--amber)}
+
+  /* ---------- manifesto ---------- */
+  section.manifesto{padding:20vh 6vw;text-align:center}
+  .manifesto p{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(30px,4.6vw,58px);line-height:1.3;max-width:22ch;margin:0 auto}
+  .manifesto p em{font-style:italic;color:var(--amber)}
+  .manifesto p .nd{color:var(--node)}
+
+  .divider{display:flex;align-items:center;gap:24px;max-width:900px;margin:0 auto;padding:0 6vw}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line)}
+  .divider span{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.5em;color:var(--muted);white-space:nowrap}
+  .divider span b{color:var(--node);font-weight:400}
+  .divider span em{color:var(--amber);font-style:normal}
+
+  /* ---------- pillars ---------- */
+  section.pillars{padding:14vh 6vw;max-width:1150px;margin:0 auto}
+  .pillars .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  @media (max-width:900px){.pillars .cards{grid-template-columns:1fr}}
+  .card{padding:44px 34px;background:var(--void);transition:background .4s ease}
+  .card:hover{background:var(--void-2)}
+  .card .ic{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.26em;color:var(--node);display:block;margin-bottom:28px}
+  .card h3{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:27px;margin-bottom:14px}
+  .card h3 em{font-style:italic;color:var(--amber)}
+  .card p{color:var(--muted);font-size:14px;line-height:1.8}
+
+  /* ---------- CTA ---------- */
+  section.cta{padding:18vh 6vw 20vh;text-align:center}
+  .cta h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(40px,7vw,88px);line-height:1.05;margin-bottom:34px}
+  .cta h2 em{font-style:italic;color:var(--amber)}
+  .cta p{color:var(--muted);max-width:430px;margin:0 auto 48px;line-height:1.8;font-size:15px}
+  .btn{display:inline-block;padding:18px 52px;text-decoration:none;
+    font-weight:500;letter-spacing:.24em;text-transform:uppercase;font-size:12px;
+    color:var(--chalk);border:1px solid rgba(240,237,230,.35);border-radius:0;
+    transition:border-color .3s ease,box-shadow .3s ease,color .3s ease}
+  .btn:hover{border-color:var(--node);color:var(--node);box-shadow:0 0 40px var(--node-glow)}
+
+  footer{padding:60px 6vw 46px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  footer .logo{display:flex;align-items:center;gap:12px}
+  footer .logo svg{width:18px;height:auto}
+  footer .logo b{font-weight:500;letter-spacing:.4em;font-size:14px}
+  footer p{font-size:12px;color:var(--muted);line-height:1.7;max-width:520px}
+
+  @media (prefers-reduced-motion:reduce){
+    #hero .hint .stem{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <svg viewBox="0 0 60 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 46 L30 8 L52 46" stroke="#F0EDE6" stroke-opacity=".9" stroke-width="2"/>
+    <circle cx="30" cy="8" r="3.4" fill="#2EFFC8"/>
+    <line x1="4" y1="50" x2="56" y2="50" stroke="#C8A84B" stroke-width="2"/>
+  </svg>
+  <div class="bar"><i id="loadbar"></i></div>
+</div>
+<div id="progress"></div>
+
+<nav>
+  <a class="logo" href="#hero">
+    <svg viewBox="0 0 60 54" fill="none"><path d="M8 46 L30 8 L52 46" stroke="#F0EDE6" stroke-width="3"/><circle cx="30" cy="8" r="4.5" fill="#2EFFC8"/><line x1="4" y1="51" x2="56" y2="51" stroke="#C8A84B" stroke-width="3"/></svg>
+    <b>ANKIDA</b>
+  </a>
+  <a class="link" href="../ankida-works/index.html">Works</a>
+  <a class="link" href="../ankida-works/about.html">About</a>
+  <a class="link" href="../ankida-works/annex.html">Annex</a>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="kicker"><b>AN</b> · SKY&nbsp;&nbsp;&nbsp;<em>KI</em> · EARTH&nbsp;&nbsp;&nbsp;DA · ETERNITY</div>
+    <h1 class="serif">Every eternity begins as a <em>line on black.</em></h1>
+    <p>This building does not exist yet. Scroll, and watch it be drawn from the void — earth first, then sky, then forever.</p>
+    <div class="hint"><div class="stem"></div>scroll to draw</div>
+  </section>
+
+  <!-- DRAWING SCENE -->
+  <section id="scene">
+    <div class="stage">
+      <canvas id="bpCanvas"></canvas>
+
+      <div class="note" id="note1">
+        <div class="n">01 / KI — EARTH</div>
+        <h4>It begins in <em>the ground.</em></h4>
+        <p>Foundations before ornament. The first lines an architect draws are the ones nobody will ever see.</p>
+      </div>
+      <div class="note" id="note2">
+        <div class="n">02 / AN — SKY</div>
+        <h4>It reaches <em>upward.</em></h4>
+        <p>Geometry first. Stone later. The arch knows where it is going before the walls do.</p>
+      </div>
+      <div class="note" id="note3">
+        <div class="n">03 / DA — ETERNITY</div>
+        <h4>It becomes <em>real.</em></h4>
+        <p>The drawing ends. The building begins. Light moves in and never leaves.</p>
+      </div>
+
+      <div id="hud">
+        <div class="label"><span id="hud-key">Elevation — drawing</span><span id="hud-val">0%</span></div>
+        <div class="gauge"><i id="gauge"></i></div>
+      </div>
+
+      <div id="finale">
+        <div class="wm">ANKIDA</div>
+        <div class="tag serif">Architecture between sky, earth &amp; <b>eternity.</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto">
+    <p class="serif">Kurdistan has always built for <em>eternity.</em><br/>ANKIDA is what <span class="nd">comes next.</span></p>
+  </section>
+
+  <div class="divider"><span><b>AN</b> · KI · <em>DA</em> — SKY · EARTH · ETERNITY</span></div>
+
+  <!-- PILLARS -->
+  <section class="pillars" id="studio">
+    <div class="cards">
+      <div class="card">
+        <span class="ic">P1 / CONCEPT</span>
+        <h3>Impossible <em>builds.</em></h3>
+        <p>Architecture with no client, no budget, no gravity. Concepts that exist to move the discipline — and the people watching it.</p>
+      </div>
+      <div class="card">
+        <span class="ic">P2 / PLACE</span>
+        <h3>Kurdistan <em>reimagined.</em></h3>
+        <p>Duhok, Erbil, Sulaymaniyah — redrawn decades ahead. The mountains stay. Everything else is negotiable.</p>
+      </div>
+      <div class="card">
+        <span class="ic">P4 / PRACTICE</span>
+        <h3>Studio <em>work.</em></h3>
+        <p>Real commissions, real sites, real stone. The concepts are the promise; this is the proof.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <h2 class="serif">Someone is already dreaming of <em>living in it.</em></h2>
+    <p>Commission a concept, a visual world, or a building. The first drawing is a conversation.</p>
+    <a class="btn" href="#hero">Commission a concept</a>
+  </section>
+
+  <footer>
+    <div class="logo">
+      <svg viewBox="0 0 60 54" fill="none"><path d="M8 46 L30 8 L52 46" stroke="#F0EDE6" stroke-width="3"/><circle cx="30" cy="8" r="4.5" fill="#2EFFC8"/><line x1="4" y1="51" x2="56" y2="51" stroke="#C8A84B" stroke-width="3"/></svg>
+      <b>ANKIDA</b>
+    </div>
+    <p>ANKIDA Studio — architecture between sky, earth &amp; eternity. Duhok, Kurdistan.<br/>Scroll experience &amp; render by ANKIDA. ankida.studio</p>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = matchMedia('(max-width: 700px)').matches;
+
+  /* loader */
+  const loadbar = document.getElementById('loadbar');
+  const loader = document.getElementById('loader');
+  let lp = 0;
+  const li = setInterval(()=>{
+    lp = Math.min(100, lp + 12 + Math.random()*16);
+    loadbar.style.width = lp + '%';
+    if (lp >= 100){ clearInterval(li); setTimeout(()=>loader.classList.add('done'), 250); }
+  }, 90);
+
+  const progress = document.getElementById('progress');
+
+  /* ==========================================================
+     BLUEPRINT AWAKENS — pure function of scroll p
+     0–.08   void, stars, construction grid
+     .06–.56 cyan plotter line rises; chalk edges revealed
+     .56–.84 render materializes bottom-up, dusk grade
+     .86–1   Arch-A mark on the building + wordmark
+     ========================================================== */
+  const scene  = document.getElementById('scene');
+  const canvas = document.getElementById('bpCanvas');
+  const ctx    = canvas.getContext('2d');
+  const hudKey = document.getElementById('hud-key');
+  const hudVal = document.getElementById('hud-val');
+  const gauge  = document.getElementById('gauge');
+  const hud    = document.getElementById('hud');
+  const finale = document.getElementById('finale');
+  const notes  = [document.getElementById('note1'), document.getElementById('note2'), document.getElementById('note3')];
+
+  const P_DRAW_A = 0.06, P_DRAW_B = 0.56;   // plotter phase
+  const P_MAT_A  = 0.56, P_MAT_B  = 0.84;   // materialize phase
+  const NOTE_WINDOWS = [[0.07,0.24],[0.28,0.48],[0.60,0.80]];
+
+  /* landmark positions in image space (fraction of image w/h) — tuned to the render */
+  const APEX = { x: 0.500, y: 0.348 };      // central arch apex
+  const GROUND = { y: 0.660 };              // top of the steps
+
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const img = new Image();
+  img.src = 'render.png';
+
+  let edgeC = null, gradeC = null;          // offscreen: chalk edges, graded render
+  let rect = null;                          // displayed image rect (CSS px)
+  let stars = [];
+
+  function easeInOut(t){ return t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
+  function clamp01(t){ return Math.max(0, Math.min(1, t)); }
+  function windowFade(p, a, b, f){
+    if (p <= a || p >= b) return 0;
+    const u = (p - a) / (b - a);
+    return Math.min(u / f, 1, (1 - u) / f);
+  }
+
+  function layout(){
+    const vw = innerWidth, vh = innerHeight;
+    let h = vh * 0.88;
+    let w = h * (img.naturalWidth / img.naturalHeight || 0.5625);
+    const maxW = vw * (isMobile ? 0.94 : 0.9);
+    if (w > maxW){ w = maxW; h = w / (img.naturalWidth / img.naturalHeight || 0.5625); }
+    rect = { x: (vw - w)/2, y: (vh - h)/2 - vh*0.015, w, h };
+  }
+
+  /* Sobel edge detection -> chalk line canvas */
+  function buildEdges(){
+    const w = Math.round(rect.w * DPR), h = Math.round(rect.h * DPR);
+    const work = document.createElement('canvas');
+    work.width = w; work.height = h;
+    const wctx = work.getContext('2d', { willReadFrequently: true });
+    wctx.drawImage(img, 0, 0, w, h);
+    const src = wctx.getImageData(0, 0, w, h);
+    const g = new Float32Array(w*h);
+    for (let i=0;i<w*h;i++){
+      const o = i*4;
+      g[i] = src.data[o]*0.299 + src.data[o+1]*0.587 + src.data[o+2]*0.114;
+    }
+    const out = wctx.createImageData(w, h);
+    for (let y=1;y<h-1;y++){
+      for (let x=1;x<w-1;x++){
+        const i = y*w+x;
+        const gx = -g[i-w-1]-2*g[i-1]-g[i+w-1] + g[i-w+1]+2*g[i+1]+g[i+w+1];
+        const gy = -g[i-w-1]-2*g[i-w]-g[i-w+1] + g[i+w-1]+2*g[i+w]+g[i+w+1];
+        const mag = Math.sqrt(gx*gx+gy*gy);
+        if (mag > 46){
+          const o = i*4;
+          const a = Math.min(255, (mag-46)*2.2);
+          out.data[o]=240; out.data[o+1]=237; out.data[o+2]=230; out.data[o+3]=a;
+        }
+      }
+    }
+    edgeC = document.createElement('canvas');
+    edgeC.width = w; edgeC.height = h;
+    edgeC.getContext('2d').putImageData(out, 0, 0);
+
+    /* graded render: dusk sky + vignette */
+    gradeC = document.createElement('canvas');
+    gradeC.width = w; gradeC.height = h;
+    const gc = gradeC.getContext('2d');
+    gc.drawImage(img, 0, 0, w, h);
+    gc.globalCompositeOperation = 'multiply';
+    const sky = gc.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, 'rgb(44,50,66)');
+    sky.addColorStop(0.22, 'rgb(120,124,138)');
+    sky.addColorStop(0.34, 'rgb(255,255,255)');
+    gc.fillStyle = sky; gc.fillRect(0, 0, w, h);
+    const vig = gc.createRadialGradient(w/2, h*0.5, Math.min(w,h)*0.45, w/2, h*0.5, Math.max(w,h)*0.75);
+    vig.addColorStop(0, 'rgb(255,255,255)');
+    vig.addColorStop(1, 'rgb(150,150,158)');
+    gc.fillStyle = vig; gc.fillRect(0, 0, w, h);
+    gc.globalCompositeOperation = 'source-over';
+  }
+
+  function buildStars(){
+    stars = [];
+    let s = 777;
+    const r = () => { s = (s*16807)%2147483647; return (s-1)/2147483646; };
+    const n = isMobile ? 60 : 120;
+    for (let i=0;i<n;i++) stars.push({ x: r(), y: r(), o: .1 + r()*.5, tw: r()*6.283, sp: .5 + r()*1.5 });
+  }
+
+  function sizeCanvas(){
+    canvas.width  = innerWidth * DPR;
+    canvas.height = innerHeight * DPR;
+    canvas.style.width  = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+
+  let p = 0, drawnP = -1, lastT = 0;
+
+  function render(t){
+    t = t || lastT; lastT = t;
+    const vw = innerWidth, vh = innerHeight;
+    ctx.clearRect(0, 0, vw, vh);
+    if (!rect) return;
+
+    const draw  = easeInOut(clamp01((p - P_DRAW_A) / (P_DRAW_B - P_DRAW_A)));   // plotter reveal 0..1
+    const mat   = easeInOut(clamp01((p - P_MAT_A)  / (P_MAT_B  - P_MAT_A)));    // materialize 0..1
+    const gridA = windowFade(p, 0.015, 0.62, 0.18);                              // construction grid
+    const starA = Math.max(0, 1 - mat * 1.6);                                    // stars die as it becomes real
+
+    /* stars */
+    if (starA > 0){
+      for (const s of stars){
+        const tw = 0.55 + 0.45 * Math.sin(t/700 * s.sp + s.tw);
+        ctx.globalAlpha = s.o * tw * starA;
+        ctx.fillStyle = '#F0EDE6';
+        ctx.fillRect(s.x * vw, s.y * vh, 1.3, 1.3);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* construction grid + frame */
+    if (gridA > 0){
+      ctx.globalAlpha = gridA * 0.35;
+      ctx.strokeStyle = 'rgba(46,255,200,.5)';
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+      ctx.beginPath();
+      [0.25, 0.5, 0.75].forEach(f => { ctx.moveTo(rect.x + rect.w*f, rect.y); ctx.lineTo(rect.x + rect.w*f, rect.y + rect.h); });
+      [APEX.y, GROUND.y].forEach(f => { ctx.moveTo(rect.x, rect.y + rect.h*f); ctx.lineTo(rect.x + rect.w, rect.y + rect.h*f); });
+      ctx.stroke();
+      /* corner registration marks */
+      ctx.globalAlpha = gridA * 0.8;
+      const cm = 9;
+      [[rect.x,rect.y],[rect.x+rect.w,rect.y],[rect.x,rect.y+rect.h],[rect.x+rect.w,rect.y+rect.h]].forEach(([cx,cy])=>{
+        ctx.beginPath();
+        ctx.moveTo(cx-cm,cy); ctx.lineTo(cx+cm,cy);
+        ctx.moveTo(cx,cy-cm); ctx.lineTo(cx,cy+cm);
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    /* chalk edges — revealed bottom-up by the plotter line */
+    if (edgeC && draw > 0){
+      const edgeA = 1 - mat * 0.92;                       // edges linger faintly, then go
+      const revealH = rect.h * draw;
+      const yTop = rect.y + rect.h - revealH;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rect.x, yTop, rect.w, revealH);
+      ctx.clip();
+      ctx.globalAlpha = 0.72 * edgeA;
+      ctx.drawImage(edgeC, rect.x, rect.y, rect.w, rect.h);
+      ctx.restore();
+
+      /* plotter line + pen node */
+      if (draw < 1){
+        ctx.globalAlpha = 0.9;
+        const grd = ctx.createLinearGradient(rect.x, 0, rect.x + rect.w, 0);
+        grd.addColorStop(0, 'rgba(46,255,200,0)');
+        grd.addColorStop(0.5, 'rgba(46,255,200,.9)');
+        grd.addColorStop(1, 'rgba(46,255,200,0)');
+        ctx.fillStyle = grd;
+        ctx.fillRect(rect.x - rect.w*0.06, yTop, rect.w*1.12, 1);
+        /* pen */
+        const penX = rect.x + rect.w * (0.5 + 0.42 * Math.sin(draw * 21));
+        ctx.fillStyle = '#2EFFC8';
+        ctx.shadowColor = 'rgba(46,255,200,.8)'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(penX, yTop, 2.6, 0, 6.283); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    /* the render materializes — bottom-up, pre-graded to dusk */
+    if (gradeC && mat > 0){
+      const revealH = rect.h * Math.min(1, mat * 1.15);
+      const yTop = rect.y + rect.h - revealH;
+      const a = Math.min(1, mat * 1.3);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rect.x, yTop, rect.w, revealH);
+      ctx.clip();
+      ctx.globalAlpha = a;
+      ctx.drawImage(gradeC, rect.x, rect.y, rect.w, rect.h);
+      ctx.restore();
+      /* feather the reveal front */
+      if (mat < 0.87){
+        const fh = rect.h * 0.06;
+        for (let i=0;i<4;i++){
+          const fa = a * (0.4 - i*0.1);
+          if (fa <= 0) continue;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(rect.x, yTop - fh*(i+1)/4, rect.w, fh/4);
+          ctx.clip();
+          ctx.globalAlpha = fa;
+          ctx.drawImage(gradeC, rect.x, rect.y, rect.w, rect.h);
+          ctx.restore();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* pool shimmer once real (time-based, subtle) */
+    if (mat > 0.9 && !reduceMotion){
+      const poolY = rect.y + rect.h * 0.72;
+      const sh = ctx.createLinearGradient(0, poolY, 0, rect.y + rect.h);
+      const drift = Math.sin(t/1800) * rect.w * 0.05;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rect.x, poolY, rect.w, rect.h*0.28); ctx.clip();
+      ctx.globalAlpha = 0.05 + 0.03 * Math.sin(t/1300);
+      const band = ctx.createLinearGradient(rect.x + drift, 0, rect.x + rect.w*0.6 + drift, 0);
+      band.addColorStop(0, 'rgba(200,168,75,0)');
+      band.addColorStop(0.5, 'rgba(200,168,75,.5)');
+      band.addColorStop(1, 'rgba(200,168,75,0)');
+      ctx.fillStyle = band;
+      ctx.fillRect(rect.x, poolY, rect.w, rect.h*0.28);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    /* Arch-A mark lands on the building */
+    const markA = clamp01((p - 0.86) / 0.08);
+    if (markA > 0){
+      const ax = rect.x + rect.w * APEX.x;
+      const ay = rect.y + rect.h * APEX.y;
+      const gy = rect.y + rect.h * GROUND.y;
+      /* amber ground line */
+      ctx.globalAlpha = markA * 0.95;
+      ctx.strokeStyle = '#C8A84B';
+      ctx.lineWidth = 1.5;
+      ctx.shadowColor = 'rgba(200,168,75,.7)'; ctx.shadowBlur = 10;
+      const gw = rect.w * 0.30 * markA;
+      ctx.beginPath(); ctx.moveTo(ax - gw, gy); ctx.lineTo(ax + gw, gy); ctx.stroke();
+      ctx.shadowBlur = 0;
+      /* cyan node at the apex + pulse ring */
+      ctx.fillStyle = '#2EFFC8';
+      ctx.shadowColor = 'rgba(46,255,200,.9)'; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(ax, ay, 3.6, 0, 6.283); ctx.fill();
+      ctx.shadowBlur = 0;
+      if (!reduceMotion){
+        const ring = (t/1600) % 1;
+        ctx.globalAlpha = markA * (1 - ring) * 0.6;
+        ctx.strokeStyle = '#2EFFC8';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(ax, ay, 4 + ring * 26, 0, 6.283); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* HUD */
+    if (p < P_MAT_A){
+      hudKey.textContent = 'Elevation — drawing';
+      hudVal.textContent = Math.round(draw * 100) + '%';
+      gauge.style.width = (draw * 100) + '%';
+      hud.style.opacity = 1;
+    } else if (p < P_MAT_B){
+      hudKey.textContent = 'Materializing';
+      hudVal.textContent = Math.round(mat * 100) + '%';
+      gauge.style.width = (mat * 100) + '%';
+      hud.style.opacity = 1;
+    } else {
+      hud.style.opacity = Math.max(0, 1 - (p - P_MAT_B) / 0.04);
+    }
+
+    /* notes */
+    notes.forEach((el, i) => {
+      const [a, b] = NOTE_WINDOWS[i];
+      const o = windowFade(p, a, b, 0.22);
+      el.style.opacity = o;
+      el.style.transform = 'translateY(' + ((1 - o) * 22).toFixed(1) + 'px)';
+    });
+
+    /* finale wordmark */
+    const fo = clamp01((p - 0.90) / 0.07);
+    finale.style.opacity = fo;
+    finale.style.transform = 'translateX(-50%) translateY(' + ((1 - fo) * 20).toFixed(1) + 'px)';
+  }
+
+  /* continuous rAF only for time-based touches (stars, pulse, shimmer) */
+  let rafOn = false;
+  function loop(t){
+    if (!rafOn) return;
+    render(t);
+    requestAnimationFrame(loop);
+  }
+  function setLoop(on){
+    if (on && !rafOn){ rafOn = true; requestAnimationFrame(loop); }
+    if (!on) rafOn = false;
+  }
+
+  /* scroll driver */
+  let ticking = false;
+  function onScroll(){
+    if (window.__lockP) return;
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      if (window.__lockP) return;
+      const doc = document.documentElement;
+      progress.style.width = (scrollY / (doc.scrollHeight - innerHeight) * 100) + '%';
+      const r = scene.getBoundingClientRect();
+      p = clamp01(-r.top / (r.height - innerHeight));
+      /* keep animating while the stage is on screen */
+      setLoop(r.top < innerHeight && r.bottom > 0);
+      if (!rafOn) render();
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  window.__setP = v => { window.__lockP = true; p = clamp01(v); setLoop(false); render(performance.now()); };
+
+  function rebuild(){
+    sizeCanvas();
+    layout();
+    if (img.naturalWidth){ buildEdges(); }
+    buildStars();
+    drawnP = -1;
+    render(performance.now());
+  }
+  addEventListener('resize', rebuild);
+  img.decode().then(rebuild).catch(()=>{ img.onload = rebuild; });
+  onScroll();
+  setLoop(true); setTimeout(()=>{ const r = scene.getBoundingClientRect(); setLoop(r.top < innerHeight && r.bottom > 0); }, 2500);
+})();
+</script>
+</body>
+</html>

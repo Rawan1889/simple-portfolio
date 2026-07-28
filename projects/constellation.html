@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constellation of Two — A Wedding Invitation</title>
+<meta name="description" content="Two stars, one sky. A wedding invitation written in constellations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#060a18;
+  --navy-soft:#0b1226;
+  --ice:#cfd8ea;
+  --silver:#8fa0bd;
+  --star:#e9effc;
+  --gold:#d4af37;
+  --hairline:rgba(207,216,234,.22);
+}
+html{overflow-x:hidden}
+body{
+  background:var(--navy);
+  color:var(--ice);
+  font-family:'Cormorant Garamond',serif;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--ice);color:var(--navy)}
+
+/* ---------- loader ---------- */
+#loader{
+  position:fixed;inset:0;z-index:100;
+  background:var(--navy);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:24px;
+  transition:opacity .9s ease,visibility .9s;
+}
+#loader.done{opacity:0;visibility:hidden}
+#loader .star{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--star);
+  box-shadow:0 0 18px 4px rgba(233,239,252,.7);
+  animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+#loader p{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:11px;letter-spacing:.45em;text-transform:uppercase;color:var(--silver);
+}
+
+/* ---------- canvas / sky ---------- */
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#veil{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 55% at 70% 12%, rgba(64,84,150,.16), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 22% 80%, rgba(90,64,140,.10), transparent 65%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(2,4,10,.5) 100%);
+}
+
+/* ---------- progress rail ---------- */
+#rail{
+  position:fixed;right:28px;top:50%;transform:translateY(-50%);
+  z-index:20;display:flex;flex-direction:column;align-items:center;
+}
+#rail .dot{
+  width:5px;height:5px;border-radius:50%;
+  background:transparent;border:1px solid var(--silver);
+  transition:background .4s,transform .4s,box-shadow .4s;cursor:pointer;
+}
+#rail .dot.active{background:var(--star);transform:scale(1.5);box-shadow:0 0 8px rgba(233,239,252,.8)}
+#rail .seg{width:1px;height:34px;background:var(--hairline)}
+@media (max-width:700px){#rail{right:14px}}
+
+/* ---------- sections ---------- */
+#sections{position:relative;z-index:10}
+section.panel{
+  min-height:100vh;min-height:100svh;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding:9vh 8vw 11vh;position:relative;
+}
+section.panel.centered{align-items:center;padding-bottom:9vh}
+.inner{max-width:820px;width:100%;text-align:center}
+
+.eyebrow{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:11px;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--silver);margin-bottom:24px;
+}
+.eyebrow .guest{color:var(--star)}
+h1,h2{font-weight:500;line-height:1.1;color:var(--star);font-family:'Cormorant Garamond',serif}
+h1{font-size:clamp(40px,7.5vw,88px);letter-spacing:.02em}
+h2{font-size:clamp(32px,5vw,62px);margin-bottom:22px}
+.amp{color:var(--gold);font-style:italic;font-size:.66em;vertical-align:.1em}
+.lede{
+  font-size:clamp(18px,2.2vw,22px);
+  line-height:1.75;color:var(--silver);
+  max-width:580px;margin:0 auto;
+}
+.lede em{color:var(--ice)}
+.hair{width:64px;height:1px;background:var(--hairline);margin:30px auto}
+
+/* hero */
+#hero{padding-bottom:19vh}
+#hero .date{
+  font-family:'Jost',sans-serif;font-weight:200;
+  letter-spacing:.5em;font-size:clamp(12px,1.6vw,15px);
+  color:var(--silver);margin-top:30px;text-transform:uppercase;text-indent:.5em;
+}
+#scrollcue{
+  position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  font-family:'Jost',sans-serif;font-size:10px;letter-spacing:.4em;
+  text-transform:uppercase;color:var(--silver);text-indent:.4em;
+}
+#scrollcue .thread{width:1px;height:40px;background:linear-gradient(var(--silver),transparent);overflow:hidden;position:relative}
+#scrollcue .thread::after{
+  content:"";position:absolute;left:0;top:-100%;width:100%;height:100%;
+  background:var(--star);animation:cue 1.8s ease-in-out infinite;
+}
+@keyframes cue{to{top:110%}}
+
+/* story */
+.moments{display:flex;flex-direction:column;margin-top:6px}
+.moment{
+  display:grid;grid-template-columns:100px 1fr;gap:26px;align-items:baseline;
+  text-align:left;padding:22px 6px;border-bottom:1px solid var(--hairline);
+}
+.moment:first-child{border-top:1px solid var(--hairline)}
+.moment .yr{font-size:26px;color:var(--gold);font-weight:500}
+.moment p{font-size:18px;line-height:1.6;color:var(--silver)}
+.moment p strong{display:block;font-size:20px;color:var(--star);font-weight:500;margin-bottom:3px}
+@media (max-width:600px){
+  .moment{grid-template-columns:64px 1fr;gap:14px}
+  .moment .yr{font-size:20px}
+}
+
+/* details */
+.details{display:grid;grid-template-columns:1fr 1fr;margin-top:6px}
+.detail{padding:32px 24px;text-align:center}
+.detail + .detail{border-left:1px solid var(--hairline)}
+.detail .label{
+  font-family:'Jost',sans-serif;font-weight:300;font-size:10px;
+  letter-spacing:.45em;text-transform:uppercase;color:var(--gold);
+  margin-bottom:14px;text-indent:.45em;
+}
+.detail .big{font-size:clamp(22px,3vw,34px);line-height:1.2;color:var(--star);font-weight:500}
+.detail .sub{margin-top:10px;font-size:17px;color:var(--silver);line-height:1.6}
+.dress{
+  margin-top:38px;color:var(--silver);
+  font-family:'Jost',sans-serif;font-weight:300;letter-spacing:.18em;
+  text-transform:uppercase;font-size:12px;
+}
+.dress b{color:var(--gold);font-weight:400}
+@media (max-width:600px){
+  .details{grid-template-columns:1fr}
+  .detail + .detail{border-left:none;border-top:1px solid var(--hairline)}
+}
+
+/* venue */
+.venue-name{font-size:clamp(30px,4.6vw,54px);margin-bottom:12px;color:var(--star);font-weight:500}
+.venue-addr{font-size:19px;color:var(--silver);line-height:1.7;margin-bottom:36px}
+.btn{
+  display:inline-block;
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:12px;letter-spacing:.4em;text-transform:uppercase;text-indent:.4em;
+  color:var(--ice);text-decoration:none;
+  border:1px solid var(--silver);
+  padding:17px 42px;position:relative;overflow:hidden;
+  transition:color .45s,border-color .45s;background:transparent;cursor:pointer;
+}
+.btn::before{
+  content:"";position:absolute;inset:0;background:var(--star);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .45s cubic-bezier(.65,0,.35,1);z-index:-1;
+}
+.btn:hover{color:var(--navy);border-color:var(--star)}
+.btn:hover::before{transform:scaleX(1)}
+.btn:focus-visible{outline:2px solid var(--star);outline-offset:4px}
+
+/* closing */
+.date-big{
+  font-size:clamp(28px,4.4vw,48px);
+  color:var(--gold);letter-spacing:.12em;font-weight:500;
+}
+#seeyou .closing{
+  margin-top:44px;text-align:center;
+  font-style:italic;font-size:19px;color:var(--silver);
+}
+
+.reveal{will-change:transform,opacity}
+
+@media (prefers-reduced-motion:reduce){
+  #scrollcue .thread::after,#loader .star{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <div class="star"></div>
+  <p>A Wedding Invitation</p>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<nav id="rail" aria-label="Sections"></nav>
+
+<main id="sections">
+
+  <!-- 1 · HERO — stars write the initials (or the guest's name) -->
+  <section class="panel" id="hero" data-title="Welcome">
+    <div class="inner">
+      <p class="eyebrow reveal" id="heroEyebrow">Together with their families</p>
+      <h1 class="reveal">Two Stars <span class="amp">&amp;</span> One Sky</h1>
+      <div class="hair reveal"></div>
+      <p class="date reveal">08 · 08 · 2026 — Duhok</p>
+    </div>
+    <div id="scrollcue"><span>Follow the stars</span><div class="thread"></div></div>
+  </section>
+
+  <!-- 2 · STORY — the stars form a heart -->
+  <section class="panel" id="story" data-title="Our Story">
+    <div class="inner">
+      <p class="eyebrow reveal">Written in the stars</p>
+      <h2 class="reveal">Two orbits, one sky</h2>
+      <div class="moments">
+        <div class="moment reveal">
+          <span class="yr">2019</span>
+          <p><strong>The first hello</strong>A university café between lectures, one free chair, and a conversation neither of us wanted to end.</p>
+        </div>
+        <div class="moment reveal">
+          <span class="yr">2022</span>
+          <p><strong>The promise</strong>Under the mountains of Duhok, a question asked quietly — and answered before it was finished.</p>
+        </div>
+        <div class="moment reveal">
+          <span class="yr">2026</span>
+          <p><strong>The wedding</strong>Now our two stars align — and we want you there to see it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · THE DAY — the stars form the date -->
+  <section class="panel" id="details" data-title="The Day">
+    <div class="inner">
+      <p class="eyebrow reveal">The celebration</p>
+      <h2 class="reveal">One luminous evening</h2>
+      <div class="details reveal">
+        <div class="detail">
+          <p class="label">Ceremony</p>
+          <p class="big">5:00 in the evening</p>
+          <p class="sub">Vows beneath the first stars</p>
+        </div>
+        <div class="detail">
+          <p class="label">Reception</p>
+          <p class="big">7:00 until late</p>
+          <p class="sub">Dinner, dancing &amp; dabke</p>
+        </div>
+      </div>
+      <p class="dress reveal">Dress code — <b>Midnight blue &amp; silver</b></p>
+    </div>
+  </section>
+
+  <!-- 4 · VENUE — the stars spell Duhok -->
+  <section class="panel" id="venue" data-title="The Place">
+    <div class="inner">
+      <p class="eyebrow reveal">Where the stars lead</p>
+      <h2 class="venue-name reveal">Rixos Grand Hall</h2>
+      <p class="venue-addr reveal">Malta Road, Duhok<br>Kurdistan Region, Iraq</p>
+      <a class="btn reveal" href="https://maps.google.com/?q=Duhok" target="_blank" rel="noopener">Open the map</a>
+    </div>
+  </section>
+
+  <!-- 5 · SEE YOU THERE — two stars become one -->
+  <section class="panel" id="seeyou" data-title="See You There">
+    <div class="inner">
+      <p class="eyebrow reveal">Two stars, one home</p>
+      <h2 class="reveal">We wish to see you there</h2>
+      <p class="lede reveal">No reply needed — just bring yourself, your smile,
+        and your best dance moves. <em>The night will not shine without you.</em></p>
+      <div class="hair reveal"></div>
+      <p class="date-big reveal">08 · 08 · 2026</p>
+      <p class="closing reveal">— with all our love</p>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+
+const SECTIONS = 5;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = window.innerWidth < 700;
+
+/* personalization: ?guest=Name writes the guest's name in stars on arrival */
+const guestRaw = new URLSearchParams(location.search).get('guest');
+const guest = guestRaw ? guestRaw.trim().slice(0, 16) : null;
+if (guest) {
+  const safe = document.createTextNode(`Dear ${guest} — together with their families`);
+  const eb = document.getElementById('heroEyebrow');
+  eb.textContent = ''; eb.appendChild(safe);
+}
+
+/* ================= THREE — the constellation ================= */
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x060a18);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 60);
+camera.position.set(0, 0, 10);
+
+const group = new THREE.Group();
+scene.add(group);
+
+const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 10;
+const halfW = halfH * (window.innerWidth / window.innerHeight);
+const FY = halfH * 0.30;                       // formations float in the upper sky
+const FW = Math.min(halfW * 1.55, 7.6);        // formation width fits the frustum
+
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.3, 'rgba(210,222,248,0.6)');
+  grad.addColorStop(1, 'rgba(210,222,248,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+
+/* ---- static far starfield ---- */
+const FAR = isMobile ? 900 : 2000;
+const farGeo = new THREE.BufferGeometry();
+const fp = new Float32Array(FAR * 3);
+for (let i = 0; i < FAR; i++) {
+  fp[i * 3] = (Math.random() - 0.5) * 44;
+  fp[i * 3 + 1] = (Math.random() - 0.5) * 26;
+  fp[i * 3 + 2] = -6 - Math.random() * 14;
+}
+farGeo.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+const farStars = new THREE.Points(farGeo, new THREE.PointsMaterial({
+  map: glowTex, color: 0x93a5c8, size: 0.07, transparent: true, opacity: 0.7,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+group.add(farStars);
+
+/* ---- formation particles ---- */
+const N = isMobile ? 3200 : 7500;
+const geo = new THREE.BufferGeometry();
+const pos = new Float32Array(N * 3);
+const col = new Float32Array(N * 3);
+const phase = new Float32Array(N);
+const cWhite = new THREE.Color(0xe9effc), cBlue = new THREE.Color(0x9fb4d8), cGold = new THREE.Color(0xd4af37);
+for (let i = 0; i < N; i++) {
+  pos[i * 3] = (Math.random() - 0.5) * 30;
+  pos[i * 3 + 1] = (Math.random() - 0.5) * 18;
+  pos[i * 3 + 2] = (Math.random() - 0.5) * 4;
+  const c = Math.random() < 0.06 ? cGold : (Math.random() < 0.5 ? cWhite : cBlue);
+  col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  phase[i] = Math.random() * Math.PI * 2;
+}
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+const stars = new THREE.Points(geo, new THREE.PointsMaterial({
+  map: glowTex, vertexColors: true, size: isMobile ? 0.085 : 0.075,
+  transparent: true, opacity: 0.95,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+group.add(stars);
+
+/* the warm hearth-glow inside the star-drawn home */
+const HOUSE_H = Math.min(FW * 0.5, 2.9);
+const core = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: glowTex, transparent: true, opacity: 0, color: 0xd4af37,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+}));
+core.position.set(0, FY + 0.08 * HOUSE_H, 0.25);
+core.scale.setScalar(1.6);
+group.add(core);
+
+/* ---- formation generators ---- */
+const fill = arr => {                      // returns N vec3 targets cycled from arr
+  const out = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const p = arr[i % arr.length];
+    out[i * 3] = p[0] + (Math.random() - 0.5) * 0.05;
+    out[i * 3 + 1] = p[1] + (Math.random() - 0.5) * 0.05;
+    out[i * 3 + 2] = p[2] + (Math.random() - 0.5) * 0.35;
+  }
+  return out;
+};
+
+const textPoints = (text, wide) => {
+  const cw = 720, ch = 220;
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  let size = wide ? 130 : 150;
+  do {
+    g.font = `600 ${size}px "Cormorant Garamond", Georgia, serif`;
+    if (g.measureText(text).width <= cw - 40) break;
+    size -= 8;
+  } while (size > 40);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, cw / 2, ch / 2 + 8);
+  const data = g.getImageData(0, 0, cw, ch).data;
+  const pts = [];
+  const step = 3;
+  for (let y = 0; y < ch; y += step) {
+    for (let x = 0; x < cw; x += step) {
+      if (data[(y * cw + x) * 4 + 3] > 120) {
+        pts.push([
+          (x / cw - 0.5) * FW,
+          FY - (y / ch - 0.5) * FW * (ch / cw),
+          0,
+        ]);
+      }
+    }
+  }
+  /* shuffle so cycling doesn't stripe */
+  for (let i = pts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pts[i], pts[j]] = [pts[j], pts[i]];
+  }
+  return pts.length ? pts : [[0, FY, 0]];
+};
+
+const heartPoints = () => {
+  const pts = [];
+  const S = FW * 0.026;   // heart spans ±16 in x → total width ≈ FW * 0.83
+  for (let i = 0; i < 900; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const r = 0.55 + Math.pow(Math.random(), 0.4) * 0.45;   // mostly rim, some fill
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    pts.push([x * S * r, FY + (y * S * r) - 0.2, 0]);
+  }
+  return pts;
+};
+
+const housePoints = () => {
+  const pts = [];
+  const H = Math.min(FW * 0.5, 2.9);         // house width, kept inside the sky area
+  const line = (x1, y1, x2, y2, n) => {
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1);
+      pts.push([(x1 + (x2 - x1) * u) * H, FY + ((y1 + (y2 - y1) * u) - 0.02) * H, 0]);
+    }
+  };
+  /* body */
+  line(-0.5, -0.52,  0.5, -0.52, 110);
+  line(-0.5, -0.52, -0.5,  0.34,  90);
+  line( 0.5, -0.52,  0.5,  0.34,  90);
+  /* roof */
+  line(-0.62, 0.34, 0.62, 0.34, 110);
+  line(-0.62, 0.34, 0,    0.86, 110);
+  line( 0.62, 0.34, 0,    0.86, 110);
+  /* chimney */
+  line(0.34, 0.60, 0.34, 0.80, 20);
+  line(0.44, 0.70, 0.44, 0.80, 14);
+  line(0.34, 0.80, 0.44, 0.80, 12);
+  /* door */
+  line(-0.11, -0.52, -0.11, -0.16, 40);
+  line( 0.11, -0.52,  0.11, -0.16, 40);
+  line(-0.11, -0.16,  0.11, -0.16, 30);
+  /* a dense little heart glowing inside the home */
+  const hy = 0.10, s = 0.011;
+  for (let i = 0; i < 330; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const r = 0.5 + Math.pow(Math.random(), 0.5) * 0.5;
+    const hx = 16 * Math.pow(Math.sin(t), 3);
+    const hv = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    pts.push([hx * s * r * H, FY + ((hy + hv * s * r) - 0.02) * H, 0.1]);
+  }
+  return pts;
+};
+
+/* build formations (crisper once fonts load) */
+let forms = [];
+const buildForms = () => {
+  const hero = guest ? textPoints(guest.toUpperCase(), true) : textPoints('&', false);
+  forms = [
+    fill(hero),
+    fill(heartPoints()),
+    fill(textPoints('08 · 08', false)),
+    fill(textPoints('DUHOK', true)),
+    fill(housePoints()),
+  ];
+};
+buildForms();
+document.fonts.ready.then(() => { buildForms(); if (guest) queueGuestMorph(); });
+
+/* after a few seconds the guest's name melts into the initials */
+let guestMorphQueued = false;
+function queueGuestMorph() {
+  if (guestMorphQueued) return;
+  guestMorphQueued = true;
+  gsap.delayedCall(4.5, () => { forms[0] = fill(textPoints('&', false)); });
+}
+if (guest) queueGuestMorph();
+
+/* ================= scroll wiring ================= */
+
+gsap.registerPlugin(ScrollTrigger);
+
+let progress = 0, target = 0, mouseX = 0, mouseY = 0;
+
+if (!reduceMotion) {
+  ScrollTrigger.create({
+    trigger: '#sections',
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: 0.4,
+    snap: {
+      snapTo: 1 / (SECTIONS - 1),
+      duration: { min: 0.35, max: 0.9 },
+      delay: 0.05,
+      ease: 'power2.inOut',
+    },
+    onUpdate: self => { target = self.progress; },
+  });
+} else {
+  window.addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    target = progress = max > 0 ? window.scrollY / max : 0;
+  }, { passive: true });
+}
+
+/* per-section reveals */
+document.querySelectorAll('section.panel').forEach(sec => {
+  if (reduceMotion) return;
+  const items = sec.querySelectorAll('.reveal');
+  gsap.set(items, { y: 44, opacity: 0 });
+  const play = () => gsap.to(items, {
+    y: 0, opacity: 1, duration: 1.1, stagger: 0.09, ease: 'power3.out', overwrite: 'auto',
+  });
+  let played = false;
+  const playOnce = () => { if (!played) { played = true; play(); } };
+  ScrollTrigger.create({
+    trigger: sec, start: 'top 62%',
+    onEnter: playOnce,
+    onRefresh: self => { if (self.isActive || self.progress > 0) playOnce(); },
+  });
+});
+
+/* progress rail */
+const rail = document.getElementById('rail');
+document.querySelectorAll('section.panel').forEach((sec, i) => {
+  if (i > 0) { const s = document.createElement('div'); s.className = 'seg'; rail.appendChild(s); }
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.setAttribute('aria-label', sec.dataset.title);
+  d.style.background = i === 0 ? 'var(--star)' : 'transparent';
+  d.addEventListener('click', () => sec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
+  rail.appendChild(d);
+  ScrollTrigger.create({
+    trigger: sec, start: 'top center', end: 'bottom center',
+    onToggle: self => {
+      if (self.isActive) {
+        rail.querySelectorAll('.dot').forEach(x => { x.classList.remove('active'); x.style.background = 'transparent'; });
+        d.classList.add('active'); d.style.background = 'var(--star)';
+      }
+    },
+  });
+});
+
+if (!isMobile && !reduceMotion) {
+  window.addEventListener('mousemove', e => {
+    mouseX = e.clientX / window.innerWidth - 0.5;
+    mouseY = e.clientY / window.innerHeight - 0.5;
+  }, { passive: true });
+}
+
+/* ================= render loop ================= */
+
+const posAttr = geo.getAttribute('position');
+const smooth = x => x * x * (3 - 2 * x);
+const clock = new THREE.Clock();
+
+function render() {
+  const t = clock.getElapsedTime();
+  progress += (target - progress) * 0.085;
+
+  /* which two formations are we between? */
+  const sf = progress * (SECTIONS - 1);
+  const i0 = Math.min(Math.floor(sf), SECTIONS - 2);
+  const f = smooth(Math.min(Math.max(sf - i0, 0), 1));
+  const A = forms[i0], B = forms[i0 + 1];
+
+  /* in the last section the hearth-light inside the home breathes into life */
+  let glow = 0;
+  if (sf > SECTIONS - 2) glow = smooth(Math.min((sf - (SECTIONS - 2)) * 1.25, 1));
+
+  const arr = posAttr.array;
+  const chase = reduceMotion ? 1 : 0.055;
+  for (let i = 0; i < N; i++) {
+    const j = i * 3;
+    let tx = A[j] + (B[j] - A[j]) * f;
+    let ty = A[j + 1] + (B[j + 1] - A[j + 1]) * f;
+    let tz = A[j + 2] + (B[j + 2] - A[j + 2]) * f;
+    arr[j] += (tx - arr[j]) * chase + Math.sin(t * 0.9 + phase[i]) * 0.0022;
+    arr[j + 1] += (ty - arr[j + 1]) * chase + Math.cos(t * 1.1 + phase[i]) * 0.0022;
+    arr[j + 2] += (tz - arr[j + 2]) * chase;
+  }
+  posAttr.needsUpdate = true;
+
+  /* the hearth-glow pulses gently like a heartbeat */
+  core.material.opacity = glow * (0.55 + Math.sin(t * 2.2) * 0.12);
+  core.scale.setScalar(1.4 + glow * 0.9 + Math.sin(t * 2.2) * 0.12);
+
+  stars.material.opacity = 0.85 + Math.sin(t * 1.7) * 0.1;
+  group.rotation.y += ((mouseX * 0.04) - group.rotation.y) * 0.05;
+  group.rotation.x += ((-mouseY * 0.025) - group.rotation.x) * 0.05;
+  farStars.rotation.z = t * 0.004;
+
+  renderer.render(scene, camera);
+}
+gsap.ticker.add(render);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  ScrollTrigger.refresh();
+});
+
+/* initial refresh — don't rely on the load event having fired */
+ScrollTrigger.refresh();
+document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+/* loader out — multiple triggers so it can never hang */
+let loaderHidden = false;
+const hideLoader = () => setTimeout(() => {
+  if (loaderHidden) return;
+  loaderHidden = true;
+  document.getElementById('loader').classList.add('done');
+}, 450);
+if (document.readyState === 'complete') hideLoader();
+else window.addEventListener('load', hideLoader);
+setTimeout(hideLoader, 4500);
+</script>
+</body>
+</html>

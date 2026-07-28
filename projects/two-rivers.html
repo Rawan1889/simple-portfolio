@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groom &amp; Bride — Two Rivers</title>
+<meta name="description" content="Two rivers, one sea. Join us in Duhok — 08.08.2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0b1410;
+  --ink-soft:#101d17;
+  --cream:#efe9dc;
+  --cream-soft:#9aa598;
+  --gold:#d8b25a;
+  --rose:#dd8f98;
+  --hairline:rgba(239,233,220,.16);
+}
+html{overflow-x:hidden}
+body{
+  background:var(--ink);
+  color:var(--cream);
+  font-family:'Cormorant Garamond',serif;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold);color:var(--ink)}
+
+/* ---------- loader ---------- */
+#loader{
+  position:fixed;inset:0;z-index:100;
+  background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:26px;
+  transition:opacity .9s ease,visibility .9s;
+}
+#loader.done{opacity:0;visibility:hidden}
+#loader .drops{display:flex;gap:10px}
+#loader .drops i{
+  width:9px;height:9px;border-radius:50%;
+  animation:meet 1.7s ease-in-out infinite;
+}
+#loader .drops i:first-child{background:var(--gold);box-shadow:0 0 14px rgba(216,178,90,.8)}
+#loader .drops i:last-child{background:var(--rose);box-shadow:0 0 14px rgba(221,143,152,.8);animation-name:meet2}
+@keyframes meet{0%,100%{transform:translateX(0)}50%{transform:translateX(9px)}}
+@keyframes meet2{0%,100%{transform:translateX(0)}50%{transform:translateX(-9px)}}
+#loader p{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:11px;letter-spacing:.45em;text-transform:uppercase;color:var(--cream-soft);
+}
+
+/* ---------- canvas ---------- */
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#veil{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center, transparent 52%, rgba(2,6,4,.55) 100%);
+}
+
+/* ---------- progress rail ---------- */
+#rail{
+  position:fixed;right:28px;top:50%;transform:translateY(-50%);
+  z-index:20;display:flex;flex-direction:column;align-items:center;
+}
+#rail .dot{
+  width:5px;height:5px;border-radius:50%;
+  background:transparent;border:1px solid var(--gold);
+  transition:background .4s,transform .4s;cursor:pointer;
+}
+#rail .dot.active{background:var(--gold);transform:scale(1.5)}
+#rail .seg{width:1px;height:34px;background:var(--hairline)}
+@media (max-width:700px){#rail{right:14px}}
+
+/* ---------- sections ---------- */
+#sections{position:relative;z-index:10}
+section.panel{
+  min-height:100vh;min-height:100svh;
+  display:flex;align-items:center;justify-content:center;
+  padding:9vh 8vw;position:relative;
+}
+.inner{max-width:820px;width:100%;text-align:center}
+
+.eyebrow{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:11px;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:26px;
+}
+h1,h2{font-weight:500;line-height:1.08;color:var(--cream)}
+h1{font-size:clamp(42px,8vw,104px);letter-spacing:.02em}
+h2{font-size:clamp(33px,5.2vw,64px);margin-bottom:24px}
+.amp{color:var(--gold);font-style:italic;font-size:.64em;vertical-align:.1em}
+h1 .r{color:var(--gold)}
+h1 .a{color:var(--rose)}
+.lede{
+  font-size:clamp(18px,2.2vw,22px);
+  line-height:1.75;color:var(--cream-soft);
+  max-width:580px;margin:0 auto;
+}
+.lede em{color:var(--cream)}
+.hair{
+  width:64px;height:1px;margin:32px auto;
+  background:linear-gradient(90deg,var(--gold),var(--rose));
+}
+
+/* hero */
+#hero{padding-bottom:16vh}
+#hero .date{
+  font-family:'Jost',sans-serif;font-weight:200;
+  letter-spacing:.5em;font-size:clamp(12px,1.6vw,15px);
+  color:var(--cream-soft);margin-top:32px;text-transform:uppercase;text-indent:.5em;
+}
+.river-label{
+  position:absolute;top:16%;
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:11px;letter-spacing:.4em;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.river-label::after{content:"";width:1px;height:34px;background:currentColor;opacity:.5}
+#labelR{left:13%;color:var(--gold)}
+#labelA{right:13%;color:var(--rose)}
+@media (max-width:700px){#labelR{left:7%}#labelA{right:7%}}
+#scrollcue{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  font-family:'Jost',sans-serif;font-size:10px;letter-spacing:.4em;
+  text-transform:uppercase;color:var(--gold);text-indent:.4em;
+  white-space:nowrap;
+}
+#scrollcue .thread{width:1px;height:44px;background:linear-gradient(var(--gold),transparent);overflow:hidden;position:relative}
+#scrollcue .thread::after{
+  content:"";position:absolute;left:0;top:-100%;width:100%;height:100%;
+  background:var(--cream);animation:cue 1.8s ease-in-out infinite;
+}
+@keyframes cue{to{top:110%}}
+
+/* story */
+.moments{display:flex;flex-direction:column;margin-top:8px}
+.moment{
+  display:grid;grid-template-columns:104px 1fr;gap:26px;align-items:baseline;
+  text-align:left;padding:24px 6px;border-bottom:1px solid var(--hairline);
+}
+.moment:first-child{border-top:1px solid var(--hairline)}
+.moment .yr{font-size:27px;color:var(--gold);font-weight:500}
+.moment p{font-size:18px;line-height:1.6;color:var(--cream-soft)}
+.moment p strong{display:block;font-size:20px;color:var(--cream);font-weight:500;margin-bottom:3px}
+@media (max-width:600px){
+  .moment{grid-template-columns:66px 1fr;gap:14px}
+  .moment .yr{font-size:20px}
+}
+
+/* details */
+.details{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+.detail{padding:34px 24px;text-align:center}
+.detail + .detail{border-left:1px solid var(--hairline)}
+.detail .label{
+  font-family:'Jost',sans-serif;font-weight:300;font-size:10px;
+  letter-spacing:.45em;text-transform:uppercase;color:var(--gold);
+  margin-bottom:15px;text-indent:.45em;
+}
+.detail .big{font-size:clamp(23px,3.1vw,35px);line-height:1.2;color:var(--cream);font-weight:500}
+.detail .sub{margin-top:11px;font-size:17px;color:var(--cream-soft);line-height:1.6}
+.dress{
+  margin-top:42px;color:var(--cream-soft);
+  font-family:'Jost',sans-serif;font-weight:300;letter-spacing:.18em;
+  text-transform:uppercase;font-size:12px;
+}
+.dress b{background:linear-gradient(90deg,var(--gold),var(--rose));
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400}
+@media (max-width:600px){
+  .details{grid-template-columns:1fr}
+  .detail + .detail{border-left:none;border-top:1px solid var(--hairline)}
+}
+
+/* venue */
+.venue-name{font-size:clamp(30px,4.6vw,54px);margin-bottom:12px;color:var(--cream);font-weight:500}
+.venue-addr{font-size:19px;color:var(--cream-soft);line-height:1.7;margin-bottom:36px}
+.btn{
+  display:inline-block;
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:12px;letter-spacing:.4em;text-transform:uppercase;text-indent:.4em;
+  color:var(--cream);text-decoration:none;
+  border:1px solid var(--gold);
+  padding:17px 42px;position:relative;overflow:hidden;
+  transition:color .45s;background:transparent;cursor:pointer;
+}
+.btn::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--gold),var(--rose));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .45s cubic-bezier(.65,0,.35,1);z-index:-1;
+}
+.btn:hover{color:var(--ink)}
+.btn:hover::before{transform:scaleX(1)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+/* closing */
+#seeyou{align-items:flex-start;padding-top:11vh}
+.date-big{
+  font-size:clamp(28px,4.4vw,48px);
+  letter-spacing:.1em;font-weight:500;
+  background:linear-gradient(90deg,var(--gold),var(--rose));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#seeyou .closing{
+  margin-top:42px;text-align:center;
+  font-style:italic;font-size:19px;color:var(--cream-soft);
+}
+
+.reveal{will-change:transform,opacity}
+
+@media (prefers-reduced-motion:reduce){
+  #scrollcue .thread::after,#loader .drops i{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <div class="drops"><i></i><i></i></div>
+  <p>Groom &amp; Bride</p>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<nav id="rail" aria-label="Sections"></nav>
+
+<main id="sections">
+
+  <!-- 1 · HERO — two rivers, side by side -->
+  <section class="panel" id="hero" data-title="Welcome">
+    <span class="river-label" id="labelR">Groom</span>
+    <span class="river-label" id="labelA">Bride</span>
+    <div class="inner">
+      <p class="eyebrow reveal">Together with their families</p>
+      <h1 class="reveal"><span class="r">Groom</span> <span class="amp">&amp;</span> <span class="a">Bride</span></h1>
+      <div class="hair reveal"></div>
+      <p class="date reveal">08 · 08 · 2026 — Duhok</p>
+    </div>
+    <div id="scrollcue"><span>Follow the rivers</span><div class="thread"></div></div>
+  </section>
+
+  <!-- 2 · STORY — the rivers meet here -->
+  <section class="panel" id="story" data-title="Our Story">
+    <div class="inner">
+      <p class="eyebrow reveal">Where the rivers met</p>
+      <h2 class="reveal">Two currents, one course</h2>
+      <p class="lede reveal">Two rivers can run a long way apart —
+        <em>until the land itself bends them together.</em></p>
+      <div class="moments">
+        <div class="moment reveal">
+          <span class="yr">2019</span>
+          <p><strong>The first hello</strong>A university café between lectures, one free chair, and a conversation neither of us wanted to end.</p>
+        </div>
+        <div class="moment reveal">
+          <span class="yr">2022</span>
+          <p><strong>The promise</strong>Under the mountains of Duhok, a question asked quietly — and answered before it was finished.</p>
+        </div>
+        <div class="moment reveal">
+          <span class="yr">2026</span>
+          <p><strong>The wedding</strong>Now the two rivers run as one — and we want you on the shore, cheering.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · THE DAY -->
+  <section class="panel" id="details" data-title="The Day">
+    <div class="inner">
+      <p class="eyebrow reveal">The celebration</p>
+      <h2 class="reveal">An evening in full flow</h2>
+      <div class="details reveal">
+        <div class="detail">
+          <p class="label">Ceremony</p>
+          <p class="big">5:00 in the evening</p>
+          <p class="sub">Vows &amp; the tying of the thread</p>
+        </div>
+        <div class="detail">
+          <p class="label">Reception</p>
+          <p class="big">7:00 until late</p>
+          <p class="sub">Dinner, dancing &amp; dabke</p>
+        </div>
+      </div>
+      <p class="dress reveal">Dress code — <b>Gold &amp; rose, like the rivers</b></p>
+    </div>
+  </section>
+
+  <!-- 4 · VENUE -->
+  <section class="panel" id="venue" data-title="The Place">
+    <div class="inner">
+      <p class="eyebrow reveal">Where the river leads</p>
+      <h2 class="venue-name reveal">Rixos Grand Hall</h2>
+      <p class="venue-addr reveal">Malta Road, Duhok<br>Kurdistan Region, Iraq</p>
+      <a class="btn reveal" href="https://maps.google.com/?q=Duhok" target="_blank" rel="noopener">Open the map</a>
+    </div>
+  </section>
+
+  <!-- 5 · SEE YOU THERE — the river pools into a heart -->
+  <section class="panel" id="seeyou" data-title="See You There">
+    <div class="inner">
+      <p class="eyebrow reveal">One river now</p>
+      <h2 class="reveal">We wish to see you there</h2>
+      <p class="lede reveal">No reply needed — just bring yourself, your smile,
+        and your best dance moves. <em>The evening will not be complete without you.</em></p>
+      <div class="hair reveal"></div>
+      <p class="date-big reveal">08 · 08 · 2026</p>
+      <p class="closing reveal">— with all our love, Groom &amp; Bride</p>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+
+const SECTIONS = 5;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = window.innerWidth < 700;
+
+/* ================= THREE — two rivers of light ================= */
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x0b1410);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 60);
+camera.position.set(0, 0, 10);
+
+const world = new THREE.Group();
+scene.add(world);
+
+const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 10;
+const halfW = halfH * (window.innerWidth / window.innerHeight);
+const XS = THREE.MathUtils.clamp(halfW / 5.5, 0.34, 1);
+const SEC_H = 8;
+const TOTAL = SEC_H * (SECTIONS - 1);
+
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.3, 'rgba(255,244,214,0.55)');
+  grad.addColorStop(1, 'rgba(255,244,214,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+
+/* ---- the river path ----
+   k = -1 → Groom's gold river (left), k = +1 → Bride's rose river (right)
+   Above mergeY they run apart; below it they braid as one. */
+const topY = 3.2;
+const poolY = -TOTAL - 1.2;
+const mergeY = -SEC_H * 0.88;
+const smooth = x => x * x * (3 - 2 * x);
+const clamp01 = v => Math.min(Math.max(v, 0), 1);
+
+const riverX = (y, k, t) => {
+  const m = smooth(clamp01((y - mergeY) / (topY - mergeY)));   // 1 apart → 0 merged
+  const sep = 2.25 * XS * m;
+  const own = Math.sin(y * 0.6 + k * 2.1 + t * 0.12) * 0.32 * XS * m;
+  const shared = Math.sin(y * 0.38 + 0.4 + t * 0.06) * 0.95 * XS * (1 - m);
+  const braid = Math.sin(y * 1.3 + k * Math.PI * 0.5 + t * 0.5) * 0.24 * XS * (1 - m);
+  return k * sep + own + shared + braid;
+};
+
+/* ---- river particle systems ---- */
+const M = isMobile ? 1300 : 2600;
+const makeRiver = (k, colorHex) => {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(M * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const data = [];
+  for (let i = 0; i < M; i++) {
+    data.push({
+      s0: Math.random(),
+      sp: 0.016 + Math.random() * 0.02,
+      off: (Math.random() - 0.5),
+      zz: -1.2 + Math.random() * 0.9,
+    });
+  }
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    map: glowTex, color: colorHex, size: isMobile ? 0.1 : 0.09,
+    transparent: true, opacity: 0.85,
+    depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+  }));
+  pts.userData = { k, data, geo };
+  pts.frustumCulled = false;      // positions stream in per-frame; stale bounds would cull it
+  world.add(pts);
+  return pts;
+};
+const riverGold = makeRiver(-1, 0xd8b25a);
+const riverRose = makeRiver(1, 0xdd8f98);
+
+/* ---- the heart pool at the river's end ---- */
+const PN = isMobile ? 240 : 380;
+const poolGeo = new THREE.BufferGeometry();
+const poolPos = new Float32Array(PN * 3);
+poolGeo.setAttribute('position', new THREE.BufferAttribute(poolPos, 3));
+const poolCol = new Float32Array(PN * 3);
+const cG = new THREE.Color(0xd8b25a), cR = new THREE.Color(0xdd8f98);
+for (let i = 0; i < PN; i++) {
+  const c = i % 2 === 0 ? cG : cR;
+  poolCol[i * 3] = c.r; poolCol[i * 3 + 1] = c.g; poolCol[i * 3 + 2] = c.b;
+}
+poolGeo.setAttribute('color', new THREE.BufferAttribute(poolCol, 3));
+const poolData = [];
+for (let i = 0; i < PN; i++) {
+  poolData.push({ a: Math.random() * Math.PI * 2, sp: 0.05 + Math.random() * 0.1, r: 0.62 + Math.pow(Math.random(), 0.5) * 0.38 });
+}
+const poolMat = new THREE.PointsMaterial({
+  map: glowTex, vertexColors: true, size: isMobile ? 0.14 : 0.12,
+  transparent: true, opacity: 0,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+});
+const pool = new THREE.Points(poolGeo, poolMat);
+pool.frustumCulled = false;       // bounds are stale until the heart first forms
+world.add(pool);
+const heartS = 0.075 * Math.min(XS * 1.8, 1.15);
+const poolCX = Math.sin(poolY * 0.38 + 0.4) * 0.95 * XS;
+const poolCY = poolY - 0.2;
+
+/* ---- ambient fireflies ---- */
+const FN = isMobile ? 50 : 110;
+const fGeo = new THREE.BufferGeometry();
+const fPos = new Float32Array(FN * 3);
+for (let i = 0; i < FN; i++) {
+  fPos[i * 3] = (Math.random() - 0.5) * halfW * 2.6;
+  fPos[i * 3 + 1] = 4 - Math.random() * (TOTAL + 10);
+  fPos[i * 3 + 2] = -3 + Math.random() * 2;
+}
+fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+const fireflies = new THREE.Points(fGeo, new THREE.PointsMaterial({
+  map: glowTex, color: 0x8fa58a, size: 0.07, transparent: true, opacity: 0.5,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+world.add(fireflies);
+
+/* ================= scroll wiring ================= */
+
+gsap.registerPlugin(ScrollTrigger);
+
+let progress = 0, target = 0, mouseX = 0, mouseY = 0;
+
+if (!reduceMotion) {
+  ScrollTrigger.create({
+    trigger: '#sections',
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: 0.4,
+    snap: {
+      snapTo: 1 / (SECTIONS - 1),
+      duration: { min: 0.35, max: 0.9 },
+      delay: 0.05,
+      ease: 'power2.inOut',
+    },
+    onUpdate: self => { target = self.progress; },
+  });
+} else {
+  window.addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    target = progress = max > 0 ? window.scrollY / max : 0;
+  }, { passive: true });
+}
+
+document.querySelectorAll('section.panel').forEach(sec => {
+  if (reduceMotion) return;
+  const items = sec.querySelectorAll('.reveal');
+  gsap.set(items, { y: 44, opacity: 0 });
+  const play = () => gsap.to(items, {
+    y: 0, opacity: 1, duration: 1.1, stagger: 0.09, ease: 'power3.out', overwrite: 'auto',
+  });
+  let played = false;
+  const playOnce = () => { if (!played) { played = true; play(); } };
+  ScrollTrigger.create({
+    trigger: sec, start: 'top 62%',
+    onEnter: playOnce,
+    onRefresh: self => { if (self.isActive || self.progress > 0) playOnce(); },
+  });
+});
+
+/* place each name label over its own river */
+const labelY = halfH * 0.68;   // world y at ~16% from the top of the viewport
+const placeLabel = (el, k) => {
+  const pct = 50 + (riverX(labelY, k, 0) / halfW) * 50;
+  el.style.left = pct + '%';
+  el.style.right = 'auto';
+  el.style.transform = 'translateX(-50%)';
+};
+placeLabel(document.getElementById('labelR'), -1);
+placeLabel(document.getElementById('labelA'), 1);
+
+/* the name labels over each river fade once the journey begins */
+if (!reduceMotion) {
+  gsap.to('.river-label', {
+    opacity: 0, y: -30, ease: 'none',
+    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom 60%', scrub: true },
+  });
+}
+
+const rail = document.getElementById('rail');
+document.querySelectorAll('section.panel').forEach((sec, i) => {
+  if (i > 0) { const s = document.createElement('div'); s.className = 'seg'; rail.appendChild(s); }
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.setAttribute('aria-label', sec.dataset.title);
+  d.style.background = i === 0 ? 'var(--gold)' : 'transparent';
+  d.addEventListener('click', () => sec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
+  rail.appendChild(d);
+  ScrollTrigger.create({
+    trigger: sec, start: 'top center', end: 'bottom center',
+    onToggle: self => {
+      if (self.isActive) {
+        rail.querySelectorAll('.dot').forEach(x => { x.classList.remove('active'); x.style.background = 'transparent'; });
+        d.classList.add('active'); d.style.background = 'var(--gold)';
+      }
+    },
+  });
+});
+
+if (!isMobile && !reduceMotion) {
+  window.addEventListener('mousemove', e => {
+    mouseX = e.clientX / window.innerWidth - 0.5;
+    mouseY = e.clientY / window.innerHeight - 0.5;
+  }, { passive: true });
+}
+
+/* ================= render loop ================= */
+
+const L = topY - poolY;
+const clock = new THREE.Clock();
+
+function render() {
+  const t = reduceMotion ? 12 : clock.getElapsedTime();
+  progress += (target - progress) * 0.085;
+  world.position.y = progress * TOTAL;
+
+  const sf = progress * (SECTIONS - 1);
+
+  [riverGold, riverRose].forEach(r => {
+    const { k, data, geo } = r.userData;
+    const arr = geo.getAttribute('position').array;
+    for (let i = 0; i < M; i++) {
+      const d = data[i];
+      const s = (d.s0 + t * d.sp) % 1;
+      const y = topY - s * L;
+      const m = smooth(clamp01((y - mergeY) / (topY - mergeY)));
+      const width = (0.22 + (1 - m) * 0.1) * XS;
+      arr[i * 3] = riverX(y, k, t) + d.off * width * (1.6 + Math.sin(y * 2.2 + t) * 0.4);
+      arr[i * 3 + 1] = y;
+      arr[i * 3 + 2] = d.zz;
+    }
+    geo.getAttribute('position').needsUpdate = true;
+  });
+
+  /* heart pool breathes in at the last section */
+  const poolIn = reduceMotion ? 1 : smooth(clamp01((sf - 3.25) / 0.6));
+  poolMat.opacity = poolIn * 0.9;
+  if (poolIn > 0.01) {
+    const arr = poolGeo.getAttribute('position').array;
+    for (let i = 0; i < PN; i++) {
+      const d = poolData[i];
+      const a = d.a + t * d.sp;
+      const hx = 16 * Math.pow(Math.sin(a), 3);
+      const hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+      arr[i * 3] = poolCX + hx * heartS * d.r;
+      arr[i * 3 + 1] = poolCY + hy * heartS * d.r;
+      arr[i * 3 + 2] = -0.9;
+    }
+    poolGeo.getAttribute('position').needsUpdate = true;
+  }
+
+  world.rotation.y += ((mouseX * 0.04) - world.rotation.y) * 0.05;
+  world.rotation.x += ((-mouseY * 0.02) - world.rotation.x) * 0.05;
+
+  renderer.render(scene, camera);
+}
+gsap.ticker.add(render);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  ScrollTrigger.refresh();
+});
+
+/* initial refresh — don't rely on the load event having fired */
+ScrollTrigger.refresh();
+document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+/* loader out — multiple triggers so it can never hang */
+let loaderHidden = false;
+const hideLoader = () => setTimeout(() => {
+  if (loaderHidden) return;
+  loaderHidden = true;
+  document.getElementById('loader').classList.add('done');
+}, 450);
+if (document.readyState === 'complete') hideLoader();
+else window.addEventListener('load', hideLoader);
+setTimeout(hideLoader, 4500);
+</script>
+</body>
+</html>

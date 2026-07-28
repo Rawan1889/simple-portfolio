@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groom &amp; Bride — Sadin &amp; Silk</title>
+<meta name="description" content="Two lives woven in silk and gold. Join us in Duhok — 08.08.2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --maroon:#2a060d;
+  --maroon-deep:#1c0308;
+  --crimson:#6b1120;
+  --gold:#d4af37;
+  --gold-soft:#c9a84c;
+  --cream:#f3e6d0;
+  --cream-soft:#cfb9a0;
+  --hairline:rgba(212,175,55,.32);
+}
+html{overflow-x:hidden}
+body{
+  background:var(--maroon-deep);
+  color:var(--cream);
+  font-family:'Cormorant Garamond',serif;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold);color:var(--maroon-deep)}
+
+.ku{font-family:'Amiri','Noto Naskh Arabic',serif;direction:rtl}
+
+/* ---------- loader ---------- */
+#loader{
+  position:fixed;inset:0;z-index:100;
+  background:var(--maroon-deep);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:26px;
+  transition:opacity .9s ease,visibility .9s;
+}
+#loader.done{opacity:0;visibility:hidden}
+#loader svg{width:54px;height:54px;animation:starSpin 9s linear infinite}
+@keyframes starSpin{to{transform:rotate(360deg)}}
+#loader p{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:11px;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);
+}
+#loader .ku{font-size:20px;color:var(--cream);letter-spacing:0}
+
+/* ---------- fixed canvas / veil ---------- */
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#veil{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center, transparent 45%, rgba(10,1,4,.55) 100%);
+}
+
+/* ---------- progress rail ---------- */
+#rail{
+  position:fixed;right:28px;top:50%;transform:translateY(-50%);
+  z-index:20;display:flex;flex-direction:column;align-items:center;
+}
+#rail .dot{
+  width:5px;height:5px;border-radius:50%;
+  background:transparent;border:1px solid var(--gold);
+  transition:background .4s,transform .4s;cursor:pointer;
+}
+#rail .dot.active{background:var(--gold);transform:scale(1.5)}
+#rail .seg{width:1px;height:34px;background:var(--hairline)}
+@media (max-width:700px){#rail{right:14px}}
+
+/* ---------- sections ---------- */
+#sections{position:relative;z-index:10}
+section.panel{
+  min-height:100vh;min-height:100svh;
+  display:flex;align-items:center;justify-content:center;
+  padding:9vh 8vw;position:relative;
+}
+.inner{max-width:840px;width:100%;text-align:center}
+
+.eyebrow{
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:11px;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:26px;
+}
+h1,h2{font-family:'Marcellus',serif;font-weight:400;line-height:1.08;color:var(--cream)}
+h1{font-size:clamp(44px,9vw,118px);letter-spacing:.02em}
+h2{font-size:clamp(34px,5.4vw,68px);margin-bottom:24px}
+.ku-display{
+  font-family:'Amiri','Noto Naskh Arabic',serif;direction:rtl;
+  font-size:clamp(34px,7vw,88px);line-height:1.5;color:var(--gold);
+}
+.amp{color:var(--gold);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.62em;vertical-align:.12em}
+.lede{
+  font-size:clamp(18px,2.2vw,23px);
+  line-height:1.75;color:var(--cream-soft);
+  max-width:580px;margin:0 auto;
+}
+.lede em{color:var(--cream)}
+.hair{width:64px;height:1px;background:var(--gold);margin:32px auto}
+
+/* pattern divider */
+.pattern{display:block;margin:26px auto;width:min(300px,70%);height:36px;overflow:visible}
+.pattern path,.pattern rect,.pattern line{fill:none;stroke:var(--gold);stroke-width:1}
+
+/* hero */
+#hero .date{
+  font-family:'Jost',sans-serif;font-weight:300;
+  letter-spacing:.5em;font-size:clamp(12px,1.6vw,15px);
+  color:var(--cream-soft);margin-top:34px;text-transform:uppercase;text-indent:.5em;
+}
+#hero .date-ku{font-size:clamp(16px,2vw,22px);color:var(--gold);margin-top:10px}
+#scrollcue{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  font-family:'Jost',sans-serif;font-size:10px;letter-spacing:.4em;
+  text-transform:uppercase;color:var(--gold);text-indent:.4em;
+}
+#scrollcue .thread{width:1px;height:46px;background:linear-gradient(var(--gold),transparent);overflow:hidden;position:relative}
+#scrollcue .thread::after{
+  content:"";position:absolute;left:0;top:-100%;width:100%;height:100%;
+  background:var(--cream);animation:cue 1.8s ease-in-out infinite;
+}
+@keyframes cue{to{top:110%}}
+
+/* story */
+.moments{display:flex;flex-direction:column;margin-top:8px}
+.moment{
+  display:grid;grid-template-columns:110px 1fr;gap:28px;align-items:baseline;
+  text-align:left;padding:26px 6px;border-bottom:1px solid var(--hairline);
+}
+.moment:first-child{border-top:1px solid var(--hairline)}
+.moment .yr{font-family:'Marcellus',serif;font-size:28px;color:var(--gold)}
+.moment p{font-size:18px;line-height:1.6;color:var(--cream-soft)}
+.moment p strong{display:block;font-size:21px;color:var(--cream);font-weight:500;margin-bottom:4px}
+@media (max-width:600px){
+  .moment{grid-template-columns:72px 1fr;gap:16px}
+  .moment .yr{font-size:21px}
+}
+
+/* details */
+.details{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+.detail{padding:38px 26px;text-align:center}
+.detail + .detail{border-left:1px solid var(--hairline)}
+.detail .label{
+  font-family:'Jost',sans-serif;font-weight:300;font-size:10px;
+  letter-spacing:.45em;text-transform:uppercase;color:var(--gold);
+  margin-bottom:16px;text-indent:.45em;
+}
+.detail .big{font-family:'Marcellus',serif;font-size:clamp(24px,3.2vw,36px);line-height:1.2;color:var(--cream)}
+.detail .sub{margin-top:12px;font-size:17px;color:var(--cream-soft);line-height:1.6}
+.dress{
+  margin-top:44px;color:var(--cream-soft);
+  font-family:'Jost',sans-serif;font-weight:300;letter-spacing:.18em;
+  text-transform:uppercase;font-size:12px;
+}
+.dress b{color:var(--gold);font-weight:400}
+@media (max-width:600px){
+  .details{grid-template-columns:1fr}
+  .detail + .detail{border-left:none;border-top:1px solid var(--hairline)}
+}
+
+/* venue */
+.venue-name{font-family:'Marcellus',serif;font-size:clamp(30px,4.6vw,54px);margin-bottom:14px;color:var(--cream)}
+.venue-addr{font-size:19px;color:var(--cream-soft);line-height:1.7;margin-bottom:40px}
+.btn{
+  display:inline-block;
+  font-family:'Jost',sans-serif;font-weight:300;
+  font-size:12px;letter-spacing:.4em;text-transform:uppercase;text-indent:.4em;
+  color:var(--cream);text-decoration:none;
+  border:1px solid var(--gold);
+  padding:18px 44px;position:relative;overflow:hidden;
+  transition:color .45s;background:transparent;cursor:pointer;
+}
+.btn::before{
+  content:"";position:absolute;inset:0;background:var(--gold);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .45s cubic-bezier(.65,0,.35,1);z-index:-1;
+}
+.btn:hover{color:var(--maroon-deep)}
+.btn:hover::before{transform:scaleX(1)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+/* closing */
+.date-big{
+  font-family:'Marcellus',serif;
+  font-size:clamp(28px,4.4vw,48px);
+  color:var(--gold);letter-spacing:.12em;
+}
+.date-big-ku{font-size:clamp(20px,3vw,32px);color:var(--cream-soft);margin-top:8px}
+#seeyou .closing{
+  margin-top:46px;text-align:center;
+  font-style:italic;font-size:19px;color:var(--cream-soft);
+}
+
+.reveal{will-change:transform,opacity}
+
+@media (prefers-reduced-motion:reduce){
+  #scrollcue .thread::after,#loader svg{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <svg viewBox="0 0 60 60" aria-hidden="true">
+    <rect x="16" y="16" width="28" height="28" fill="none" stroke="#d4af37" stroke-width="1"/>
+    <rect x="16" y="16" width="28" height="28" fill="none" stroke="#d4af37" stroke-width="1" transform="rotate(45 30 30)"/>
+  </svg>
+  <p class="ku">زاڤا و بووک</p>
+  <p>Groom &amp; Bride</p>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<nav id="rail" aria-label="Sections"></nav>
+
+<main id="sections">
+
+  <!-- 1 · HERO -->
+  <section class="panel" id="hero" data-title="Welcome">
+    <div class="inner">
+      <p class="eyebrow reveal">Together with their families</p>
+      <p class="ku-display reveal" lang="ku">زاڤا و بووک</p>
+      <h1 class="reveal">Groom <span class="amp">&amp;</span> Bride</h1>
+      <div class="hair reveal"></div>
+      <p class="date reveal">08 · 08 · 2026 — Duhok</p>
+      <p class="date-ku ku reveal" lang="ku">٠٨ · ٠٨ · ٢٠٢٦</p>
+    </div>
+    <div id="scrollcue"><span>Follow the silk</span><div class="thread"></div></div>
+  </section>
+
+  <!-- 2 · STORY -->
+  <section class="panel" id="story" data-title="Our Story">
+    <div class="inner">
+      <p class="eyebrow reveal"><span class="ku" lang="ku">چیرۆکا مە</span> — Our story</p>
+      <h2 class="reveal">Woven together</h2>
+      <svg class="pattern reveal" viewBox="0 0 300 36" aria-hidden="true">
+        <line x1="0" y1="18" x2="118" y2="18" data-draw/>
+        <rect x="139" y="7" width="22" height="22" data-draw/>
+        <rect x="139" y="7" width="22" height="22" transform="rotate(45 150 18)" data-draw/>
+        <line x1="182" y1="18" x2="300" y2="18" data-draw/>
+      </svg>
+      <p class="lede reveal">Some fabrics are loomed thread by thread over years.
+        <em>So were we.</em></p>
+      <div class="moments">
+        <div class="moment reveal">
+          <span class="yr">2019</span>
+          <p><strong>The first hello</strong>A university café between lectures, one free chair, and a conversation neither of us wanted to end.</p>
+        </div>
+        <div class="moment reveal">
+          <span class="yr">2022</span>
+          <p><strong>The promise</strong>Under the mountains of Duhok, a question asked quietly — and answered before it was finished.</p>
+        </div>
+        <div class="moment reveal">
+          <span class="yr">2026</span>
+          <p><strong>The wedding</strong>Now we weave one life from two — and we want you there when we do.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · THE DAY -->
+  <section class="panel" id="details" data-title="The Day">
+    <div class="inner">
+      <p class="eyebrow reveal"><span class="ku" lang="ku">زەماوەند</span> — The celebration</p>
+      <h2 class="reveal">An evening of silk &amp; gold</h2>
+      <svg class="pattern reveal" viewBox="0 0 300 36" aria-hidden="true">
+        <line x1="0" y1="18" x2="118" y2="18" data-draw/>
+        <rect x="139" y="7" width="22" height="22" data-draw/>
+        <rect x="139" y="7" width="22" height="22" transform="rotate(45 150 18)" data-draw/>
+        <line x1="182" y1="18" x2="300" y2="18" data-draw/>
+      </svg>
+      <div class="details reveal">
+        <div class="detail">
+          <p class="label">Ceremony</p>
+          <p class="big">5:00 in the evening</p>
+          <p class="sub">Vows &amp; the tying of the thread</p>
+        </div>
+        <div class="detail">
+          <p class="label">Reception</p>
+          <p class="big">7:00 until late</p>
+          <p class="sub">Dinner, dancing &amp; dabke</p>
+        </div>
+      </div>
+      <p class="dress reveal">Dress code — <b>Deep red, silk &amp; gold</b></p>
+    </div>
+  </section>
+
+  <!-- 4 · VENUE -->
+  <section class="panel" id="venue" data-title="The Place">
+    <div class="inner">
+      <p class="eyebrow reveal">Where the silk leads</p>
+      <h2 class="venue-name reveal">Rixos Grand Hall</h2>
+      <p class="venue-addr reveal">Malta Road, Duhok<br>Kurdistan Region, Iraq</p>
+      <a class="btn reveal" href="https://maps.google.com/?q=Duhok" target="_blank" rel="noopener">Open the map</a>
+    </div>
+  </section>
+
+  <!-- 5 · SEE YOU THERE -->
+  <section class="panel" id="seeyou" data-title="See You There">
+    <div class="inner">
+      <p class="ku-display reveal" lang="ku">بخێر بێن</p>
+      <h2 class="reveal">We wish to see you there</h2>
+      <p class="lede reveal">No reply needed — just bring yourself, your smile,
+        and your best dance moves. <em>The evening will not be complete without you.</em></p>
+      <div class="hair reveal"></div>
+      <p class="date-big reveal">08 · 08 · 2026</p>
+      <p class="date-big-ku ku reveal" lang="ku">٠٨ · ٠٨ · ٢٠٢٦</p>
+      <p class="closing reveal">— with all our love, Groom &amp; Bride</p>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+
+const SECTIONS = 5;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = window.innerWidth < 700;
+
+/* ================= THREE — silk ================= */
+
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x1c0308);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 50);
+camera.position.set(0, 0, 6);
+
+const group = new THREE.Group();
+scene.add(group);
+
+/* frustum size helpers */
+const frustumAt = dist => {
+  const h = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist * 2;
+  return { h, w: h * camera.aspect };
+};
+
+/* silk shader */
+const silkVert = `
+  uniform float uTime, uAmp;
+  varying vec2 vUv; varying float vWave;
+  void main() {
+    vUv = uv;
+    vec2 q = uv * vec2(9.0, 6.0);
+    float w = sin(q.x * 0.9 + uTime * 1.1) * sin(q.y * 1.1 + uTime * 0.7);
+    w += 0.55 * sin(q.x * 1.8 - uTime * 0.55 + q.y * 0.7);
+    w += 0.30 * sin(q.y * 2.6 + uTime * 1.4);
+    vec3 p = position;
+    p.z += w * uAmp;
+    vWave = w;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }`;
+const silkFrag = `
+  uniform float uFade, uShift;
+  varying vec2 vUv; varying float vWave;
+  void main() {
+    vec3 deep = vec3(0.11, 0.015, 0.045);
+    vec3 red  = mix(vec3(0.44, 0.07, 0.14), vec3(0.30, 0.045, 0.11), uShift);
+    vec3 gold = vec3(0.83, 0.69, 0.24);
+    float light = smoothstep(-1.7, 1.9, vWave);
+    vec3 col = mix(deep, red, light);
+    float sheen = pow(smoothstep(0.55, 1.85, vWave), 2.0);
+    col += gold * sheen * 0.38;
+    float v = smoothstep(1.25, 0.35, distance(vUv, vec2(0.5)));
+    col *= mix(0.72, 1.06, v);
+    gl_FragColor = vec4(col, uFade);
+  }`;
+
+const makeSilk = (segX, segY, amp) => {
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: silkVert, fragmentShader: silkFrag,
+    uniforms: {
+      uTime: { value: Math.random() * 20 },
+      uAmp: { value: amp },
+      uFade: { value: 1 },
+      uShift: { value: 0 },
+    },
+    transparent: true,
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(1, 1, segX, segY), mat);
+};
+
+/* backdrop silk — fills the whole view */
+const SEG = isMobile ? 90 : 150;
+const silk = makeSilk(SEG, Math.round(SEG * 0.6), 0.34);
+silk.position.z = -0.6;
+group.add(silk);
+
+/* two silk curtains covering the screen, parted after the loader */
+const curtainL = makeSilk(Math.round(SEG * 0.6), Math.round(SEG * 0.6), 0.22);
+const curtainR = makeSilk(Math.round(SEG * 0.6), Math.round(SEG * 0.6), 0.22);
+curtainL.position.z = 0.4;
+curtainR.position.z = 0.4;
+group.add(curtainL, curtainR);
+
+const layout = () => {
+  const back = frustumAt(6 + 0.6);
+  silk.scale.set(back.w * 1.25, back.h * 1.35, 1);
+  const front = frustumAt(6 - 0.4);
+  const cw = front.w * 0.62, ch = front.h * 1.2;
+  curtainL.scale.set(cw, ch, 1);
+  curtainR.scale.set(cw, ch, 1);
+  if (!curtainsOpen) {
+    curtainL.position.x = -front.w * 0.25;
+    curtainR.position.x =  front.w * 0.25;
+  }
+};
+let curtainsOpen = false;
+
+/* drifting gold dust */
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,230,160,1)');
+  grad.addColorStop(0.3, 'rgba(212,175,55,0.5)');
+  grad.addColorStop(1, 'rgba(212,175,55,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+const DUST = isMobile ? 80 : 190;
+const dustGeo = new THREE.BufferGeometry();
+const dp = new Float32Array(DUST * 3);
+for (let i = 0; i < DUST; i++) {
+  dp[i * 3] = (Math.random() - 0.5) * 12;
+  dp[i * 3 + 1] = (Math.random() - 0.5) * 7;
+  dp[i * 3 + 2] = -0.3 + Math.random() * 1.6;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  map: glowTex, color: 0xd4af37, size: 0.1, transparent: true, opacity: 0.55,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+group.add(dust);
+
+layout();
+
+/* ================= scroll wiring ================= */
+
+gsap.registerPlugin(ScrollTrigger);
+
+let progress = 0;
+let target = 0;
+let mouseX = 0, mouseY = 0;
+
+if (!reduceMotion) {
+  ScrollTrigger.create({
+    trigger: '#sections',
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: 0.4,
+    snap: {
+      snapTo: 1 / (SECTIONS - 1),
+      duration: { min: 0.35, max: 0.9 },
+      delay: 0.05,
+      ease: 'power2.inOut',
+    },
+    onUpdate: self => { target = self.progress; },
+  });
+} else {
+  window.addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    target = progress = max > 0 ? window.scrollY / max : 0;
+  }, { passive: true });
+}
+
+/* per-section reveals (+ pattern line drawing) */
+const drawPatterns = sec => {
+  sec.querySelectorAll('[data-draw]').forEach(el => {
+    const len = el.getTotalLength ? el.getTotalLength() : 200;
+    gsap.fromTo(el,
+      { strokeDasharray: len, strokeDashoffset: len },
+      { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut', delay: 0.35 });
+  });
+};
+const sectionPlay = sec => {
+  const items = sec.querySelectorAll('.reveal');
+  gsap.to(items, { y: 0, opacity: 1, duration: 1.1, stagger: 0.09, ease: 'power3.out', overwrite: 'auto' });
+  drawPatterns(sec);
+};
+
+document.querySelectorAll('section.panel').forEach(sec => {
+  if (reduceMotion) return;
+  gsap.set(sec.querySelectorAll('.reveal'), { y: 44, opacity: 0 });
+  if (sec.id === 'hero') return;            // hero is revealed by the curtain timeline
+  let played = false;
+  const playOnce = () => { if (!played) { played = true; sectionPlay(sec); } };
+  ScrollTrigger.create({
+    trigger: sec, start: 'top 62%',
+    onEnter: playOnce,
+    onRefresh: self => { if (self.isActive || self.progress > 0) playOnce(); },
+  });
+});
+
+/* progress rail */
+const rail = document.getElementById('rail');
+document.querySelectorAll('section.panel').forEach((sec, i) => {
+  if (i > 0) { const s = document.createElement('div'); s.className = 'seg'; rail.appendChild(s); }
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.setAttribute('aria-label', sec.dataset.title);
+  d.style.background = i === 0 ? 'var(--gold)' : 'transparent';
+  d.addEventListener('click', () => sec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
+  rail.appendChild(d);
+  ScrollTrigger.create({
+    trigger: sec, start: 'top center', end: 'bottom center',
+    onToggle: self => {
+      if (self.isActive) {
+        rail.querySelectorAll('.dot').forEach(x => { x.classList.remove('active'); x.style.background = 'transparent'; });
+        d.classList.add('active'); d.style.background = 'var(--gold)';
+      }
+    },
+  });
+});
+
+if (!isMobile && !reduceMotion) {
+  window.addEventListener('mousemove', e => {
+    mouseX = e.clientX / window.innerWidth - 0.5;
+    mouseY = e.clientY / window.innerHeight - 0.5;
+  }, { passive: true });
+}
+
+/* ================= the curtain parting ================= */
+
+let heroPlayed = false;
+const openCurtains = () => {
+  if (heroPlayed) return;
+  heroPlayed = true;
+  curtainsOpen = true;
+  const front = frustumAt(6 - 0.4);
+  if (reduceMotion) {
+    curtainL.visible = curtainR.visible = false;
+    return;
+  }
+  const tl = gsap.timeline({ delay: 0.25 });
+  tl.to([curtainL.material.uniforms.uAmp, curtainR.material.uniforms.uAmp],
+        { value: 0.5, duration: 1.0, ease: 'sine.in' }, 0)
+    .to(curtainL.position, { x: -front.w * 1.15, duration: 2.4, ease: 'power3.inOut' }, 0.15)
+    .to(curtainR.position, { x:  front.w * 1.15, duration: 2.4, ease: 'power3.inOut' }, 0.15)
+    .to([curtainL.material.uniforms.uFade, curtainR.material.uniforms.uFade],
+        { value: 0, duration: 0.7, ease: 'sine.out' }, 1.9)
+    .call(() => { curtainL.visible = curtainR.visible = false; }, null, 2.7)
+    .call(() => sectionPlay(document.getElementById('hero')), null, 1.15);
+};
+
+/* ================= render loop ================= */
+
+const clock = new THREE.Clock();
+function render() {
+  const t = clock.getElapsedTime();
+  progress += (target - progress) * 0.085;
+
+  /* silk breathes harder between sections, settles on each snap */
+  const snapDist = Math.abs(progress * (SECTIONS - 1) - Math.round(progress * (SECTIONS - 1)));
+  const targetAmp = 0.3 + snapDist * 1.1;
+  silk.material.uniforms.uAmp.value += (targetAmp - silk.material.uniforms.uAmp.value) * 0.06;
+  silk.material.uniforms.uTime.value = t * 0.8;
+  silk.material.uniforms.uShift.value = progress;
+  curtainL.material.uniforms.uTime.value = t * 1.1;
+  curtainR.material.uniforms.uTime.value = t * 1.1 + 7.3;
+
+  group.rotation.y += ((mouseX * 0.05) - group.rotation.y) * 0.05;
+  group.rotation.x += ((-mouseY * 0.03) - group.rotation.x) * 0.05;
+  dust.rotation.z = t * 0.015;
+
+  renderer.render(scene, camera);
+}
+gsap.ticker.add(render);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  layout();
+  ScrollTrigger.refresh();
+});
+
+/* initial refresh — don't rely on the load event having fired */
+ScrollTrigger.refresh();
+document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+/* loader out, then part the curtains — multiple triggers so it can never hang */
+let loaderHidden = false;
+const hideLoader = () => setTimeout(() => {
+  if (loaderHidden) return;
+  loaderHidden = true;
+  document.getElementById('loader').classList.add('done');
+  openCurtains();
+}, 500);
+if (document.readyState === 'complete') hideLoader();
+else window.addEventListener('load', hideLoader);
+setTimeout(hideLoader, 4500);
+</script>
+</body>
+</html>

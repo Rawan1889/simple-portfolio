@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kola — Taste the Burst</title>
+<meta name="description" content="A scroll-driven story. Shake it. Burst it. Taste it. A cinematic demo by ANKIDA Studio." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@0,400;0,500;0,700;1,400&family=Pacifico&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --red:#F40009;
+    --red-deep:#B80007;
+    --red-glow:rgba(244,0,9,.55);
+    --bg:#0B0B0E;
+    --ink:#F5F2EE;
+    --muted:rgba(245,242,238,.55);
+    --silver:#D9DCE1;
+    --glass:rgba(255,255,255,.045);
+    --glass-border:rgba(255,255,255,.09);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scrollbar-color:var(--red) #111}
+  ::selection{background:var(--red);color:#fff}
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:#0e0e11}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--red),#7a0005);border-radius:6px}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Archivo',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .script{font-family:'Pacifico',cursive;font-weight:400}
+  .caps{font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+
+  /* ---------- loader ---------- */
+  #loader{
+    position:fixed;inset:0;z-index:100;background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    transition:opacity .6s ease,visibility .6s;
+  }
+  #loader.done{opacity:0;visibility:hidden}
+  #loader .script{font-size:56px;color:var(--red);text-shadow:0 0 40px var(--red-glow)}
+  #loader .bar{width:180px;height:3px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+  #loader .bar i{display:block;height:100%;width:0;background:var(--red);border-radius:3px;transition:width .25s ease}
+
+  /* ---------- fixed chrome ---------- */
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:90;
+    background:linear-gradient(90deg,var(--red),#ff5f52);box-shadow:0 0 12px var(--red-glow)}
+  nav{
+    position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;
+    display:flex;align-items:center;gap:28px;
+    padding:10px 22px;border-radius:100px;
+    background:rgba(11,11,14,.55);border:1px solid var(--glass-border);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  }
+  nav .logo{font-size:22px;color:var(--red);line-height:1;text-decoration:none;padding-bottom:4px}
+  nav a.link{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase;transition:color .25s}
+  nav a.link:hover{color:var(--ink)}
+  @media (max-width:700px){nav{gap:0;padding:10px 26px}nav a.link{display:none}}
+
+  /* ---------- ambient bubbles ---------- */
+  #bubbles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
+  .orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+  .orb.a{width:44vw;height:44vw;left:-14vw;top:-10vw;background:rgba(244,0,9,.16)}
+  .orb.b{width:38vw;height:38vw;right:-12vw;top:60vh;background:rgba(244,0,9,.10)}
+
+  main{position:relative;z-index:1}
+
+  /* ---------- hero ---------- */
+  #hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;position:relative}
+  #hero .kicker{font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);margin-bottom:26px}
+  #hero h1{font-size:clamp(64px,15vw,190px);line-height:.92;color:var(--ink)}
+  #hero h1 .script{display:block;color:var(--red);font-size:clamp(48px,10vw,120px);margin-top:8px;text-shadow:0 0 60px var(--red-glow)}
+  #hero p{max-width:460px;color:var(--muted);font-size:16px;line-height:1.7;margin-top:30px}
+  #hero .hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);font-size:11px;letter-spacing:.3em;text-transform:uppercase}
+  #hero .hint .mouse{width:22px;height:36px;border:1.5px solid var(--muted);border-radius:12px;position:relative}
+  #hero .hint .mouse::after{content:'';position:absolute;top:6px;left:50%;width:3px;height:7px;margin-left:-1.5px;border-radius:3px;background:var(--red);animation:wheel 1.6s ease-in-out infinite}
+  @keyframes wheel{0%,100%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}}
+
+  /* ---------- the burst scene ---------- */
+  #scene{height:620vh;position:relative}
+  #scene .stage{position:sticky;top:0;height:100svh;overflow:hidden}
+  #burstCanvas{position:absolute;inset:0;width:100%;height:100%}
+  #flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff 0%,rgba(255,80,60,.6) 30%,transparent 65%);opacity:0;pointer-events:none}
+
+  /* can */
+  #canWrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);will-change:transform;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6)) drop-shadow(0 0 50px rgba(244,0,9,.25))}
+  #can{display:block;width:min(30vw,270px);height:auto}
+  @media (max-width:700px){#can{width:52vw}}
+
+  /* pressure HUD */
+  #hud{position:absolute;left:50%;bottom:6svh;transform:translateX(-50%);width:min(320px,74vw);text-align:center}
+  #hud .label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  #hud .gauge{height:4px;background:rgba(255,255,255,.09);border-radius:4px;overflow:hidden}
+  #hud .gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9d5c,var(--red));box-shadow:0 0 14px var(--red-glow)}
+  #hud #bar-val{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  /* annotation cards */
+  .note{
+    position:absolute;max-width:250px;padding:18px 20px;border-radius:18px;
+    background:rgba(15,15,19,.72);border:1px solid var(--glass-border);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    opacity:0;transform:translateY(24px);will-change:opacity,transform;
+  }
+  .note .n{font-size:10px;letter-spacing:.3em;color:var(--red);margin-bottom:8px}
+  .note h4{font-family:'Anton',sans-serif;font-size:19px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}
+  .note p{font-size:13px;line-height:1.6;color:var(--muted)}
+  #note1{left:8vw;top:22svh}
+  #note2{right:8vw;top:30svh}
+  #note3{left:10vw;bottom:24svh}
+  @media (max-width:700px){
+    .note{max-width:none;left:5vw!important;right:5vw!important;top:auto!important;bottom:12svh!important;padding:13px 16px;display:flex;align-items:baseline;gap:12px}
+    .note h4{font-size:15px;margin:0}
+    .note p{display:none}
+    .note .n{margin:0}
+  }
+
+  /* finale tagline inside scene */
+  #finale{position:absolute;left:50%;top:72%;transform:translate(-50%,0);text-align:center;opacity:0;will-change:opacity,transform;width:100%;padding:0 20px}
+  #finale .caps{font-size:clamp(20px,3.4vw,34px);letter-spacing:.32em;color:var(--ink)}
+  #finale span{color:var(--red)}
+
+  /* ---------- stats ---------- */
+  section.stats{padding:16vh 6vw 10vh}
+  .stats .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:1150px;margin:0 auto}
+  @media (max-width:900px){.stats .grid{grid-template-columns:repeat(2,1fr)}}
+  .stat{padding:34px 26px;border-radius:22px;background:var(--glass);border:1px solid var(--glass-border);text-align:center}
+  .stat b{font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(38px,4.6vw,58px);color:var(--ink);display:block;font-variant-numeric:tabular-nums}
+  .stat b.lit{text-shadow:0 0 30px var(--red-glow);color:#fff}
+  .stat span{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);display:block;margin-top:10px}
+
+  /* ---------- ribbon marquee ---------- */
+  .ribbon{background:var(--red);transform:rotate(-2deg) scale(1.06);padding:18px 0;overflow:hidden;box-shadow:0 20px 80px rgba(244,0,9,.35);margin:8vh 0}
+  .ribbon .track{display:flex;gap:0;white-space:nowrap;animation:marq 22s linear infinite;width:max-content}
+  .ribbon span{font-family:'Anton',sans-serif;font-size:clamp(22px,3.4vw,40px);letter-spacing:.08em;color:#fff;padding-right:48px}
+  .ribbon span i{font-style:normal;color:rgba(255,255,255,.45)}
+  @keyframes marq{to{transform:translateX(-50%)}}
+
+  /* ---------- features ---------- */
+  section.features{padding:14vh 6vw;max-width:1150px;margin:0 auto}
+  .features h2{font-size:clamp(40px,7vw,84px);line-height:1;margin-bottom:14px}
+  .features .sub{color:var(--muted);max-width:460px;line-height:1.7;margin-bottom:8vh}
+  .features .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media (max-width:900px){.features .cards{grid-template-columns:1fr}}
+  .card{padding:38px 30px;border-radius:24px;background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(20px);transition:transform .4s ease,border-color .4s ease}
+  .card:hover{transform:translateY(-6px);border-color:rgba(244,0,9,.5)}
+  .card .ic{width:46px;height:46px;border-radius:14px;background:rgba(244,0,9,.14);border:1px solid rgba(244,0,9,.35);display:flex;align-items:center;justify-content:center;margin-bottom:26px;font-size:20px}
+  .card h3{font-family:'Anton',sans-serif;font-weight:400;font-size:22px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px}
+  .card p{color:var(--muted);font-size:14.5px;line-height:1.75}
+
+  /* ---------- CTA ---------- */
+  section.cta{padding:18vh 6vw;text-align:center;position:relative}
+  .cta .script{font-size:clamp(52px,9vw,120px);color:var(--red);text-shadow:0 0 80px var(--red-glow);display:block;margin-bottom:34px}
+  .cta p{color:var(--muted);max-width:430px;margin:0 auto 44px;line-height:1.7}
+  .btn{
+    display:inline-block;padding:18px 46px;border-radius:100px;text-decoration:none;
+    font-family:'Anton',sans-serif;letter-spacing:.14em;text-transform:uppercase;font-size:15px;
+    background:var(--red);color:#fff;box-shadow:0 0 50px var(--red-glow);
+    transition:transform .3s ease,box-shadow .3s ease;
+  }
+  .btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 90px var(--red-glow)}
+
+  footer{padding:60px 6vw 46px;border-top:1px solid var(--glass-border);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  footer .script{color:var(--red);font-size:26px}
+  footer p{font-size:12px;color:var(--muted);line-height:1.7;max-width:520px}
+
+  @media (prefers-reduced-motion:reduce){
+    .ribbon .track{animation:none}
+    #hero .hint .mouse::after{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="script">Kola</div><div class="bar"><i id="loadbar"></i></div></div>
+<div id="progress"></div>
+
+<nav>
+  <a class="logo script" href="#hero">Kola</a>
+  <a class="link" href="#scene">The Burst</a>
+  <a class="link" href="#taste">Taste</a>
+  <a class="link" href="#cta">Get It</a>
+</nav>
+
+<canvas id="bubbles"></canvas>
+<div class="orb a"></div><div class="orb b"></div>
+
+<main>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="kicker">Est. for the thirsty</div>
+    <h1 class="caps">Shake it.<span class="script">then hold on</span></h1>
+    <p>One can. Six bars of pressure. A story you scroll at your own risk. This is not a soft drink — it's a controlled explosion.</p>
+    <div class="hint"><div class="mouse"></div>scroll to shake</div>
+  </section>
+
+  <!-- BURST SCENE -->
+  <section id="scene">
+    <div class="stage">
+      <canvas id="burstCanvas"></canvas>
+
+      <div id="canWrap">
+        <svg id="can" viewBox="0 0 240 460" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7E0004"/>
+              <stop offset=".18" stop-color="#C50007"/>
+              <stop offset=".42" stop-color="#FF2A1E"/>
+              <stop offset=".55" stop-color="#F40009"/>
+              <stop offset=".8" stop-color="#A50006"/>
+              <stop offset="1" stop-color="#650003"/>
+            </linearGradient>
+            <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8E9299"/>
+              <stop offset=".3" stop-color="#E8EBEF"/>
+              <stop offset=".55" stop-color="#FFFFFF"/>
+              <stop offset=".75" stop-color="#B9BEC6"/>
+              <stop offset="1" stop-color="#7E828A"/>
+            </linearGradient>
+            <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#fff" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- body -->
+          <path d="M38 74 C38 60 62 52 120 52 C178 52 202 60 202 74 L202 386 C202 400 178 408 120 408 C62 408 38 400 38 386 Z" fill="url(#bodyGrad)"/>
+          <!-- top rim + lid -->
+          <ellipse cx="120" cy="74" rx="82" ry="22" fill="url(#metalGrad)"/>
+          <ellipse cx="120" cy="72" rx="70" ry="17" fill="#A7ABB2"/>
+          <ellipse cx="120" cy="71" rx="70" ry="16" fill="#C9CDD3"/>
+          <!-- pull tab -->
+          <g id="tab">
+            <ellipse cx="120" cy="71" rx="22" ry="7.5" fill="none" stroke="#888D95" stroke-width="5"/>
+            <rect x="116" y="58" width="8" height="16" rx="4" fill="#9AA0A8"/>
+          </g>
+          <!-- bottom shading + rim -->
+          <path d="M38 380 C38 396 62 404 120 404 C178 404 202 396 202 380 L202 386 C202 400 178 408 120 408 C62 408 38 400 38 386 Z" fill="#5A0003"/>
+          <path d="M50 396 C50 404 78 409 120 409 C162 409 190 404 190 396 L190 400 C190 407 162 412 120 412 C78 412 50 407 50 400 Z" fill="url(#metalGrad)"/>
+          <!-- white ribbon wave -->
+          <path d="M38 258 C88 232 152 288 202 254 L202 276 C152 310 88 254 38 282 Z" fill="#fff" opacity=".96"/>
+          <!-- wordmark -->
+          <text x="120" y="215" text-anchor="middle" font-family="Pacifico, cursive" font-size="64" fill="#fff" transform="rotate(-6 120 215)">Kola</text>
+          <text x="120" y="332" text-anchor="middle" font-family="Archivo, sans-serif" font-size="10.5" letter-spacing="2.2" fill="rgba(255,255,255,.85)">TASTE THE BURST</text>
+          <!-- highlight -->
+          <rect x="62" y="58" width="26" height="344" rx="13" fill="url(#shine)" opacity=".35"/>
+          <!-- condensation -->
+          <g id="drops" fill="rgba(255,255,255,.75)">
+            <circle class="drop" cx="70" cy="120" r="3.4"/>
+            <circle class="drop" cx="168" cy="150" r="2.6"/>
+            <circle class="drop" cx="92" cy="300" r="3"/>
+            <circle class="drop" cx="150" cy="240" r="2.2"/>
+            <circle class="drop" cx="60" cy="220" r="2.4"/>
+            <circle class="drop" cx="178" cy="320" r="2.8"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="flash"></div>
+
+      <div class="note" id="note1">
+        <div class="n">01 / AGITATION</div>
+        <h4>It begins</h4>
+        <p>Carbonation wakes up. Millions of CO₂ bubbles claw at the aluminum walls.</p>
+      </div>
+      <div class="note" id="note2">
+        <div class="n">02 / PRESSURE</div>
+        <h4>6.2 bar</h4>
+        <p>Three times a car tire. The can is now a very shiny red grenade.</p>
+      </div>
+      <div class="note" id="note3">
+        <div class="n">03 / CRITICAL</div>
+        <h4>Do not open</h4>
+        <p>Seriously. Keep scrolling and see what happens.</p>
+      </div>
+
+      <div id="hud">
+        <div class="label"><span>Internal pressure</span><span id="bar-val">0.0 bar</span></div>
+        <div class="gauge"><i id="gauge"></i></div>
+      </div>
+
+      <div id="finale">
+        <div class="caps">Taste the <span>burst</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats" id="taste">
+    <div class="grid">
+      <div class="stat"><b data-count="6.2" data-dec="1">0</b><span>bar of pressure</span></div>
+      <div class="stat"><b data-count="1200">0</b><span>droplets per burst</span></div>
+      <div class="stat"><b data-count="330">0</b><span>ml of legend</span></div>
+      <div class="stat"><b data-count="4">0</b><span>°c — serve it ice cold</span></div>
+    </div>
+  </section>
+
+  <!-- RIBBON -->
+  <div class="ribbon"><div class="track" id="ribbonTrack"></div></div>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <h2 class="caps">Built to<br/>explode<span style="color:var(--red)">.</span></h2>
+    <p class="sub">Every can of Kola is engineered for one moment — the crack, the hiss, the burst. Everything before that is just anticipation.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="ic">◉</div>
+        <h3>The Fizz</h3>
+        <p>Double-carbonated and sealed under pressure, so the first sip bites back. The bubbles don't rise — they detonate.</p>
+      </div>
+      <div class="card">
+        <div class="ic">✦</div>
+        <h3>The Formula</h3>
+        <p>A guarded blend of citrus, spice, and caramel darkness. Written on one piece of paper. Locked in one vault. Obviously.</p>
+      </div>
+      <div class="card">
+        <div class="ic">❄</div>
+        <h3>The Ritual</h3>
+        <p>Four degrees. Glass bottle-cold. A twelve-minute wait in ice that separates the amateurs from the believers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta">
+    <span class="script">Ready to burst?</span>
+    <p>Find your can. Shake it if you dare. Kola is bottled anticipation — and it's waiting in a fridge near you.</p>
+    <a class="btn" href="#hero">Find your Kola</a>
+  </section>
+
+  <footer>
+    <div>
+      <div class="script">Kola</div>
+    </div>
+    <p>Kola is a fictional concept brand created as a scroll-story demonstration. Not affiliated with The Coca-Cola Company.<br/>Cinematic scroll experience crafted by <b style="color:var(--ink)">ANKIDA Studio</b> — Duhok, Kurdistan.</p>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = matchMedia('(max-width: 700px)').matches;
+
+  /* ---------- seeded random (deterministic scrub) ---------- */
+  let seed = 1337;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  /* ---------- loader ---------- */
+  const loadbar = document.getElementById('loadbar');
+  const loader = document.getElementById('loader');
+  let lp = 0;
+  const li = setInterval(()=>{
+    lp = Math.min(100, lp + 14 + Math.random()*18);
+    loadbar.style.width = lp + '%';
+    if (lp >= 100){ clearInterval(li); setTimeout(()=>loader.classList.add('done'), 250); }
+  }, 90);
+
+  /* ---------- ribbon content ---------- */
+  const seg = '<span>TASTE THE BURST <i>•</i> ICE COLD <i>•</i> SINCE FOREVER <i>•</i> KOLA <i>•</i> </span>';
+  document.getElementById('ribbonTrack').innerHTML = seg.repeat(6);
+
+  /* ---------- ambient bubbles ---------- */
+  const bc = document.getElementById('bubbles');
+  const bctx = bc.getContext('2d');
+  let bubbles = [];
+  function sizeBubbles(){
+    bc.width = innerWidth; bc.height = innerHeight;
+    bubbles = Array.from({length: isMobile ? 26 : 55}, ()=>({
+      x: Math.random()*bc.width, y: Math.random()*bc.height,
+      r: .8 + Math.random()*2.4, s: .15 + Math.random()*.5,
+      o: .08 + Math.random()*.25, ph: Math.random()*6.28
+    }));
+  }
+  sizeBubbles();
+  if (!reduceMotion){
+    (function bloop(t){
+      bctx.clearRect(0,0,bc.width,bc.height);
+      for (const b of bubbles){
+        b.y -= b.s; if (b.y < -6){ b.y = bc.height + 6; b.x = Math.random()*bc.width; }
+        const x = b.x + Math.sin(t/900 + b.ph)*6;
+        bctx.beginPath(); bctx.arc(x, b.y, b.r, 0, 6.28);
+        bctx.fillStyle = 'rgba(255,120,110,' + b.o + ')'; bctx.fill();
+      }
+      requestAnimationFrame(bloop);
+    })(0);
+  }
+
+  /* ---------- scroll progress bar ---------- */
+  const progress = document.getElementById('progress');
+
+  /* ==========================================================
+     THE BURST — everything is a pure function of scroll p
+     ========================================================== */
+  const scene   = document.getElementById('scene');
+  const canvas  = document.getElementById('burstCanvas');
+  const ctx     = canvas.getContext('2d');
+  const canWrap = document.getElementById('canWrap');
+  const canSvg  = document.getElementById('can');
+  const flash   = document.getElementById('flash');
+  const gauge   = document.getElementById('gauge');
+  const barVal  = document.getElementById('bar-val');
+  const hud     = document.getElementById('hud');
+  const finale  = document.getElementById('finale');
+  const notes   = [document.getElementById('note1'), document.getElementById('note2'), document.getElementById('note3')];
+  const drops   = [...document.querySelectorAll('.drop')];
+
+  // phase map
+  const P_EXPLODE = 0.38;
+  const P_GATHER_END = 0.88;
+  const NOTE_WINDOWS = [[0.05,0.15],[0.15,0.25],[0.25,0.355]];
+
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const N_MAIN  = isMobile ? 520 : 1200;   // can-shard particles that form the logo
+  const N_SPRAY = isMobile ? 140 : 320;    // foam that flies away and dies
+  let parts = [], spray = [], canRect = null;
+
+  const PALETTE = ['#F40009','#F40009','#FF2A1E','#C50007','#8E0005','#FFFFFF','#FFD9D6','#D9DCE1'];
+
+  function easeInOut(t){ return t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
+  function easeOut(t){ return 1-Math.pow(1-t,3); }
+  function clamp01(t){ return Math.max(0, Math.min(1, t)); }
+
+  function sampleLogoTargets(){
+    // draw the wordmark offscreen, sample lit pixels as particle targets
+    const off = document.createElement('canvas');
+    off.width = canvas.width / DPR; off.height = canvas.height / DPR;
+    const octx = off.getContext('2d');
+    const fs = Math.min(off.width * (isMobile ? 0.30 : 0.22), 300);
+    octx.font = fs + 'px Pacifico, cursive';
+    octx.textAlign = 'center'; octx.textBaseline = 'middle';
+    octx.fillStyle = '#fff';
+    octx.fillText('Kola', off.width/2, off.height * 0.44);
+    const data = octx.getImageData(0,0,off.width,off.height).data;
+    const pts = [];
+    const step = isMobile ? 3 : 4;
+    for (let y=0; y<off.height; y+=step)
+      for (let x=0; x<off.width; x+=step)
+        if (data[(y*off.width + x)*4 + 3] > 128) pts.push([x,y]);
+    return pts;
+  }
+
+  function buildParticles(){
+    seed = 1337;
+    const w = canvas.width / DPR, h = canvas.height / DPR;
+    const r = canSvg.getBoundingClientRect();
+    canRect = { x: r.left, y: r.top, w: r.width, h: r.height };
+    const targets = sampleLogoTargets();
+    if (!targets.length) return;
+    const diag = Math.hypot(w, h);
+
+    parts = [];
+    for (let i=0; i<N_MAIN; i++){
+      const ox = canRect.x + canRect.w * (0.08 + rnd()*0.84);
+      const oy = canRect.y + canRect.h * (0.05 + rnd()*0.9);
+      const ang = rnd() * Math.PI * 2;
+      const dist = diag * (0.12 + rnd()*0.38);
+      const t = targets[Math.floor(rnd()*targets.length)];
+      parts.push({
+        ox, oy,
+        bx: ox + Math.cos(ang)*dist,
+        by: oy + Math.sin(ang)*dist*0.85 - h*0.06,   // slight upward bias
+        tx: t[0], ty: t[1],
+        r: 1.2 + rnd()*3.4,
+        c: PALETTE[Math.floor(rnd()*PALETTE.length)],
+        j: rnd()*0.25,                                // per-particle timing jitter
+        tw: rnd()*6.28
+      });
+    }
+    spray = [];
+    for (let i=0; i<N_SPRAY; i++){
+      const ox = canRect.x + canRect.w * (0.2 + rnd()*0.6);
+      const oy = canRect.y + canRect.h * (0.02 + rnd()*0.25);   // spray from the top
+      const ang = -Math.PI/2 + (rnd()-0.5) * 2.2;
+      const dist = diag * (0.25 + rnd()*0.55);
+      spray.push({
+        ox, oy,
+        bx: ox + Math.cos(ang)*dist,
+        by: oy + Math.sin(ang)*dist + diag*0.18*rnd(), // gravity droop
+        r: 1 + rnd()*2.6,
+        c: rnd() > 0.35 ? '#FFFFFF' : '#FFD9D6',
+        j: rnd()*0.2
+      });
+    }
+  }
+
+  function sizeCanvas(){
+    canvas.width  = innerWidth * DPR;
+    canvas.height = innerHeight * DPR;
+    canvas.style.width  = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+
+  let p = 0, drawnP = -1;
+
+  function windowFade(p, a, b, f){ // fade in/out inside [a,b], f = fade fraction
+    if (p <= a || p >= b) return 0;
+    const u = (p - a) / (b - a);
+    return Math.min(u / f, 1, (1 - u) / f);
+  }
+
+  function render(){
+    if (Math.abs(p - drawnP) < 0.0004 && drawnP !== -1) return;
+    drawnP = p;
+    const w = innerWidth, h = innerHeight;
+
+    /* --- phase 1: shake & pressure --- */
+    if (p < P_EXPLODE){
+      canWrap.style.opacity = 1;
+      const sp = clamp01(p / 0.34);              // shake progress
+      const amp = reduceMotion ? 0 : Math.pow(sp, 2.2);
+      const jx = Math.sin(p * 480) * amp * 14;
+      const jy = Math.cos(p * 390) * amp * 6;
+      const jr = Math.sin(p * 430) * amp * 3.5;
+      const bulge = 1 + Math.max(0, (p - 0.30) / 0.08) * 0.10;
+      canWrap.style.transform =
+        'translate(calc(-50% + ' + jx.toFixed(2) + 'px), calc(-50% + ' + jy.toFixed(2) + 'px))' +
+        ' rotate(' + jr.toFixed(2) + 'deg) scale(' + bulge.toFixed(3) + ')';
+      // condensation slides down as shaking builds
+      drops.forEach((d, i) => { d.setAttribute('transform', 'translate(0 ' + (sp * (30 + i*18)).toFixed(1) + ')'); });
+      ctx.clearRect(0,0,w,h);
+    } else {
+      canWrap.style.opacity = 0;
+    }
+
+    /* --- flash --- */
+    flash.style.opacity = windowFade(p, P_EXPLODE - 0.015, P_EXPLODE + 0.05, 0.35);
+
+    /* --- HUD gauge --- */
+    const g = clamp01(p / P_EXPLODE);
+    gauge.style.width = (g * 100).toFixed(1) + '%';
+    barVal.textContent = (g * 6.2).toFixed(1) + ' bar';
+    hud.style.opacity = p < P_EXPLODE ? 1 : Math.max(0, 1 - (p - P_EXPLODE) / 0.06);
+
+    /* --- annotation cards --- */
+    notes.forEach((el, i) => {
+      const [a, b] = NOTE_WINDOWS[i];
+      const o = windowFade(p, a, b, 0.25);
+      el.style.opacity = o;
+      el.style.transform = 'translateY(' + ((1 - o) * 24).toFixed(1) + 'px)';
+    });
+
+    /* --- phase 2: particles --- */
+    if (p >= P_EXPLODE && parts.length){
+      ctx.clearRect(0,0,w,h);
+      const u = clamp01((p - P_EXPLODE) / (P_GATHER_END - P_EXPLODE));
+
+      // spray (first 40% of the burst only)
+      const su = clamp01(u / 0.4);
+      if (su < 1){
+        const sa = 1 - su;
+        for (const s of spray){
+          const e = easeOut(clamp01(su * (1 + s.j)));
+          const x = s.ox + (s.bx - s.ox) * e;
+          const y = s.oy + (s.by - s.oy) * e;
+          ctx.globalAlpha = sa * 0.9;
+          ctx.fillStyle = s.c;
+          ctx.beginPath(); ctx.arc(x, y, s.r * (1 - su * 0.5), 0, 6.28); ctx.fill();
+        }
+      }
+
+      // main shards: origin -> burst peak -> logo target (quadratic bezier)
+      for (const q of parts){
+        const e = easeInOut(clamp01(u * (1 + q.j) - q.j * 0.3));
+        const m = 1 - e;
+        const x = m*m*q.ox + 2*m*e*q.bx + e*e*q.tx;
+        const y = m*m*q.oy + 2*m*e*q.by + e*e*q.ty;
+        ctx.globalAlpha = 0.55 + 0.45 * e;
+        ctx.fillStyle = q.c;
+        ctx.beginPath(); ctx.arc(x, y, q.r, 0, 6.28); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // logo glow once assembled
+      if (u > 0.85){
+        const gl = (u - 0.85) / 0.15;
+        ctx.save();
+        ctx.globalAlpha = gl * 0.5;
+        ctx.globalCompositeOperation = 'lighter';
+        const grd = ctx.createRadialGradient(w/2, h*0.44, 10, w/2, h*0.44, Math.min(w,h)*0.45);
+        grd.addColorStop(0, 'rgba(244,0,9,.55)');
+        grd.addColorStop(1, 'rgba(244,0,9,0)');
+        ctx.fillStyle = grd;
+        ctx.fillRect(0,0,w,h);
+        ctx.restore();
+      }
+    }
+
+    /* --- finale tagline --- */
+    const fo = clamp01((p - 0.90) / 0.07);
+    finale.style.opacity = fo;
+    finale.style.transform = 'translate(-50%,' + ((1 - fo) * 26).toFixed(1) + 'px)';
+  }
+
+  /* ---------- scroll driver ---------- */
+  let ticking = false;
+  function onScroll(){
+    if (window.__lockP) return;
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const doc = document.documentElement;
+      progress.style.width = (scrollY / (doc.scrollHeight - innerHeight) * 100) + '%';
+      const r = scene.getBoundingClientRect();
+      const total = r.height - innerHeight;
+      p = clamp01(-r.top / total);
+      render();
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  window.__setP = v => { window.__lockP = true; p = clamp01(v); drawnP = -1; render(); };
+
+  function rebuild(){
+    sizeCanvas();
+    // measure can at rest: temporarily clear transform
+    const t = canWrap.style.transform, o = canWrap.style.opacity;
+    canWrap.style.transform = 'translate(-50%,-50%)'; canWrap.style.opacity = 0;
+    buildParticles();
+    canWrap.style.transform = t; canWrap.style.opacity = o;
+    drawnP = -1;
+    render();
+  }
+  addEventListener('resize', () => { sizeBubbles(); rebuild(); });
+
+  /* wait for Pacifico so the sampled logo uses the right glyphs */
+  if (document.fonts && document.fonts.ready){
+    document.fonts.load('100px Pacifico').then(()=>document.fonts.ready).then(rebuild);
+  }
+  setTimeout(rebuild, 1200); // fallback
+  onScroll();
+
+  /* ---------- stat count-ups ---------- */
+  const stats = [...document.querySelectorAll('.stat b')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || e.target.dataset.done) return;
+    e.target.dataset.done = 1;
+    const target = parseFloat(e.target.dataset.count);
+    const dec = parseInt(e.target.dataset.dec || 0);
+    const delay = stats.indexOf(e.target) * 180;
+    const t0 = performance.now() + delay;
+    e.target.classList.add('lit');
+    (function tick(now){
+      const u = clamp01((now - t0) / 1400);
+      const v = target * (1 - Math.pow(2, -10 * u));
+      e.target.textContent = (u >= 1 ? target : v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      if (u < 1) requestAnimationFrame(tick);
+      else setTimeout(()=>e.target.classList.remove('lit'), 600);
+    })(t0);
+  }), { threshold: 0.5 });
+  stats.forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>

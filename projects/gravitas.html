@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAVITAS — Typography With Mass</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; background:#030309; overflow:hidden; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }
+  canvas { display:block; position:fixed; inset:0; }
+  .hud {
+    position:fixed; z-index:10; color:#8a8db8; letter-spacing:.35em;
+    font-size:11px; text-transform:uppercase; pointer-events:none;
+    mix-blend-mode:screen;
+  }
+  .hud.tl { top:28px; left:32px; }
+  .hud.tr { top:28px; right:32px; text-align:right; }
+  .hud.bl { bottom:28px; left:32px; }
+  .hud.br { bottom:28px; right:32px; text-align:right; }
+  .hud b { color:#e8e9ff; font-weight:500; }
+  .caption {
+    position:fixed; left:50%; bottom:9%; transform:translateX(-50%);
+    z-index:10; color:#b7bade; font-size:13px; letter-spacing:.18em;
+    text-transform:uppercase; text-align:center; pointer-events:none;
+    opacity:0; transition:opacity 1.2s ease; mix-blend-mode:screen;
+  }
+  .caption.show { opacity:.85; }
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,5,.75) 100%);}
+  .scrollhint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10;
+    color:#5c5f8a;font-size:10px;letter-spacing:.4em;text-transform:uppercase;
+    animation:pulse 2.4s ease-in-out infinite;pointer-events:none;}
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vignette"></div>
+<div class="hud tl"><b>GRAVITAS</b><br>typography with mass</div>
+<div class="hud tr">field // <b id="stage">01</b> / 05</div>
+<div class="hud bl">your cursor<br>has <b>gravity</b></div>
+<div class="hud br">scroll to<br><b>descend</b></div>
+<div class="caption" id="cap"></div>
+<div class="scrollhint">scroll · move · collapse</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H, DPR;
+function resize(){
+  DPR = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+resize(); addEventListener('resize', ()=>{ resize(); buildStage(stageIdx,true); });
+
+// ---------- stages ----------
+const STAGES = [
+  { word:'MASS',        cap:'every letter is matter. matter obeys you.' },
+  { word:'ORBIT',       cap:'come close — the type falls toward your hand.' },
+  { word:'WARP',        cap:'space is soft here. press harder.' },
+  { word:'HORIZON',     cap:'past this point, nothing returns unchanged.' },
+  { word:'SINGULARITY', cap:'all language collapses to a single point of light.' },
+];
+const HUES = [226, 262, 196, 312, 40];
+
+let stageIdx = 0;
+let particles = [];
+let scrollDepth = 0;        // 0..STAGES.length-1 continuous
+let targetDepth = 0;
+
+// mouse
+const mouse = { x: innerWidth/2, y: innerHeight/2, vx:0, vy:0, px:innerWidth/2, py:innerHeight/2, down:false };
+addEventListener('pointermove', e=>{ mouse.x=e.clientX; mouse.y=e.clientY; });
+addEventListener('pointerdown', ()=>mouse.down=true);
+addEventListener('pointerup',   ()=>mouse.down=false);
+
+// scroll (page doesn't scroll — wheel drives depth)
+addEventListener('wheel', e=>{
+  targetDepth = Math.max(0, Math.min(STAGES.length-1, targetDepth + e.deltaY*0.0012));
+}, {passive:true});
+// touch drag for depth
+let ty=null;
+addEventListener('touchstart',e=>{ty=e.touches[0].clientY;});
+addEventListener('touchmove',e=>{
+  if(ty!=null){ targetDepth = Math.max(0,Math.min(STAGES.length-1, targetDepth+(ty-e.touches[0].clientY)*0.004)); ty=e.touches[0].clientY; }
+  mouse.x=e.touches[0].clientX; mouse.y=e.touches[0].clientY;
+},{passive:true});
+
+// ---------- sample word into particles ----------
+function sampleWord(word){
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const o = off.getContext('2d');
+  let size = Math.min(W*0.92/(word.length*0.68), H*0.42);
+  o.font = `900 ${size}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  o.textAlign='center'; o.textBaseline='middle';
+  o.fillStyle='#fff';
+  o.fillText(word, W/2, H/2);
+  const data = o.getImageData(0,0,W,H).data;
+  const pts = [];
+  const gap = Math.max(3, Math.round(Math.sqrt(W*H)/220));
+  for(let y=0;y<H;y+=gap){
+    for(let x=0;x<W;x+=gap){
+      if(data[(y*W+x)*4+3] > 128) pts.push({x,y});
+    }
+  }
+  return pts;
+}
+
+function buildStage(idx, instant){
+  if(!W || !H) return;
+  const pts = sampleWord(STAGES[idx].word);
+  // grow/shrink particle pool
+  while(particles.length < pts.length){
+    particles.push({x:Math.random()*W, y:Math.random()*H, vx:0, vy:0, hx:0, hy:0});
+  }
+  particles.length = pts.length;
+  // shuffle assignment for organic reflow
+  for(let i=0;i<particles.length;i++){
+    particles[i].hx = pts[i].x;
+    particles[i].hy = pts[i].y;
+    if(instant){ particles[i].x=pts[i].x; particles[i].y=pts[i].y; }
+  }
+  document.getElementById('stage').textContent = String(idx+1).padStart(2,'0');
+  const cap = document.getElementById('cap');
+  cap.classList.remove('show');
+  setTimeout(()=>{ cap.textContent = STAGES[idx].cap; cap.classList.add('show'); }, 250);
+}
+buildStage(0,true);
+setTimeout(()=>document.getElementById('cap').classList.add('show'), 600);
+
+// ---------- physics + render ----------
+let t = 0;
+function frame(){
+  if(W !== innerWidth || H !== innerHeight){ resize(); buildStage(stageIdx,true); }
+  t += 0.016;
+  scrollDepth += (targetDepth - scrollDepth)*0.06;
+  const nearest = Math.round(scrollDepth);
+  if(nearest !== stageIdx){ stageIdx = nearest; buildStage(stageIdx,false); }
+
+  mouse.vx = mouse.x - mouse.px; mouse.vy = mouse.y - mouse.py;
+  mouse.px = mouse.x; mouse.py = mouse.y;
+
+  // trailing fade — motion streaks
+  ctx.fillStyle = 'rgba(3,3,9,0.28)';
+  ctx.fillRect(0,0,W,H);
+
+  const hue = HUES[stageIdx];
+  const frac = scrollDepth - Math.floor(scrollDepth);
+  const isSing = stageIdx === STAGES.length-1;
+  // gravity strength grows with depth; click = supermassive
+  const G = (2600 + scrollDepth*2400) * (mouse.down ? 3.2 : 1);
+  const eventR = 26 + scrollDepth*14;
+
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i=0;i<particles.length;i++){
+    const p = particles[i];
+    // spring home
+    p.vx += (p.hx - p.x)*0.012;
+    p.vy += (p.hy - p.y)*0.012;
+    // gravity toward cursor with orbital shear
+    let dx = mouse.x - p.x, dy = mouse.y - p.y;
+    let d2 = dx*dx + dy*dy + 900;
+    let d = Math.sqrt(d2);
+    let f = G / d2;
+    p.vx += (dx/d)*f + (-dy/d)*f*0.55;   // tangential term → orbits
+    p.vy += (dy/d)*f + ( dx/d)*f*0.55;
+    // singularity: also pull to center
+    if(isSing){
+      const cx = W/2 - p.x, cy = H/2 - p.y;
+      p.vx += cx*0.0009; p.vy += cy*0.0009;
+    }
+    p.vx *= 0.90; p.vy *= 0.90;
+    p.x += p.vx; p.y += p.vy;
+
+    const sp = Math.min(1, (p.vx*p.vx+p.vy*p.vy)/140);
+    // Doppler-ish: fast = hot white, slow = deep hue
+    const l = 58 + sp*36;
+    ctx.fillStyle = `hsl(${hue + sp*40}, ${85 - sp*30}%, ${l}%)`;
+    const r = 2 + sp*1.8;
+    ctx.fillRect(p.x-r/2, p.y-r/2, r, r);
+  }
+
+  // lensing ring around cursor
+  const g = ctx.createRadialGradient(mouse.x, mouse.y, eventR*0.4, mouse.x, mouse.y, eventR*3.2);
+  g.addColorStop(0, `hsla(${hue},100%,70%,0.10)`);
+  g.addColorStop(0.5, `hsla(${hue},100%,60%,0.035)`);
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(mouse.x, mouse.y, eventR*3.2, 0, 7); ctx.fill();
+  ctx.strokeStyle = `hsla(${hue},90%,75%,${0.25 + Math.sin(t*3)*0.1})`;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(mouse.x, mouse.y, eventR + Math.sin(t*2)*3, 0, 7); ctx.stroke();
+
+  ctx.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
