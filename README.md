@@ -1,6 +1,6 @@
 # simple-portfolio
 
-Personal portfolio for **Rawan Hassan** — architect, humanitarian, product designer. Duhok, Kurdistan.
+Personal portfolio for **Rawan Ibrahim** — architect, humanitarian, product designer. Duhok, Kurdistan.
 
 Named aesthetic identity: *Monogram Terminal Editorial* — strict greyscale, near-black canvas that reads part code editor, part editorial magazine.
 
@@ -53,4 +53,4 @@ For fully offline / self-hosted delivery, vendor the WOFF2s locally and swap the
 
 ---
 
-© 2026 Rawan Hassan
+© 2026 Rawan Ibrahim
